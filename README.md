@@ -20,3 +20,13 @@ For Developers:
  
  Other
   - ConwaysGameOfLifeSetupIntalltionFiles contains the Windows Installer file to install the program to your PC.
+
+Build and run in VS Code (Windows only):
+ 1. Install the .NET 10 SDK (https://dotnet.microsoft.com/download/dotnet/10.0) and Microsoft's C# extension for VS Code.
+ 2. Open this folder (the one containing README.md) in VS Code.
+ 3. Press Ctrl+Shift+B to build, or F5 to build and run with the debugger.
+
+ Or, from a terminal in this folder:
+	dotnet run --project ConwaysGameOfLife/ConwaysGameOfLife.csproj
+
+ Note: ConwaysGameOfLife.slnx contains just the game. ConwaysGameOfLife/ConwaysGameOfLife.sln also contains the installer project, which needs the full Visual Studio.
