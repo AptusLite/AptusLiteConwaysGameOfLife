@@ -77,6 +77,30 @@ namespace ConwaysGameOfLife.Microscope
             return total;
         }
 
+        /// <summary>
+        /// The same as GetCloudy, but repeating exactly in the Y direction.
+        /// </summary>
+        /// <param name="repeat">Units before it repeats</param>
+        public static float GetRepeatingCloudy(float x, float y, float z, int layers, int repeat)
+        {
+            float total = 0;
+            float strength = 0.5f;
+            for (int i = 0; i < layers; i++)
+            {
+                float start = MathF.Floor(y / repeat) * repeat;
+                float within = y - start;
+                float across = Smooth(within - MathF.Floor(within));
+                int row = (int)MathF.Floor(within) % repeat;
+                total += strength * Mix(GetSmooth(x, row, z), GetSmooth(x, (row + 1) % repeat, z), across);
+                x = x * 2 + 17.1f; //Exactly double, so that each layer repeats too.
+                y *= 2;
+                z += 9.2f;
+                repeat *= 2;
+                strength /= 2;
+            }
+            return total;
+        }
+
         public static float Mix(float from, float to, float amount)
         {
             return from + (to - from) * amount;

@@ -977,6 +977,7 @@ namespace ConwaysGameOfLife.ViewModels
                     NotifyPropertyChanged("IsMicroscope");
                     NotifyPropertyChanged("IsSunlit");
                     NotifyPropertyChanged("IsVent");
+                    NotifyPropertyChanged("IsDeepVent");
                     UpdateSound();
                 }
             }
@@ -986,7 +987,7 @@ namespace ConwaysGameOfLife.ViewModels
         {
             get
             {
-                return IsSunlit || IsVent;
+                return IsSunlit || IsVent || IsDeepVent;
             }
         }
 
@@ -1008,7 +1009,18 @@ namespace ConwaysGameOfLife.ViewModels
         {
             get
             {
-                return mColourMode == ColourMode.Vent || mColourMode == ColourMode.DeepVent;
+                return mColourMode == ColourMode.Vent;
+            }
+        }
+
+        /// <summary>
+        /// Is the microscope surrounded by a realistic hydrothermal vent?
+        /// </summary>
+        public bool IsDeepVent
+        {
+            get
+            {
+                return mColourMode == ColourMode.DeepVent;
             }
         }
 

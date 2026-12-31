@@ -82,4 +82,5 @@ Look:
    Cells swell when they are born and shrink away when they die.
  - Vent: also under the microscope, but beside a hydrothermal vent on the deep sea floor, one of the places life may have begun.
  - Deep Vent: a more realistic Vent. The organisms are wet and see-through, and are lit by cool light from above and heat from below.
-   Their brightness can be changed at the top of ConwaysGameOfLife/Microscope/DeepVentRenderer.cs.
+   Rough chimneys give off dark smoke, among tube worms with feathery plumes. All of it is worked out by the code, not from photos.
+   The brightness of the organisms can be changed at the top of ConwaysGameOfLife/Microscope/DeepVentRenderer.cs.

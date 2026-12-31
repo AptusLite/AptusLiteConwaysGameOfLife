@@ -30,7 +30,6 @@ namespace ConwaysGameOfLife.Microscope
     {
         private const int Size = MicroscopeRenderer.Size;
         private const float LensRadius = Size / 2f * 0.968f;
-        private const float Exposure = 1.18f;           //Raise for a brighter picture.
         private const float CellBrightness = 1.15f;     //Raise to make the organisms stand out more.
         private const float BlobRadius = 1.38f;         //In cells, so that blobs overlap their neighbours.
         private const float Threshold = 0.42f;          //Density needed for there to be an organism.
@@ -51,9 +50,6 @@ namespace ConwaysGameOfLife.Microscope
         private static readonly Lazy<Vector3[]> sWater = new Lazy<Vector3[]>(CreateWater);
         private static readonly Lazy<int[]> sWaterPixels = new Lazy<int[]>(CreateWaterPixels);
         private static readonly Lazy<Texture[]> sTextures = new Lazy<Texture[]>(CreateTextures);
-        private static readonly byte[] sCamera = CreateCamera();
-        private const int CameraSteps = 1024;           //For each unit of light
-        private const int BrightestLight = 4;
 
         /// <summary>
         /// What makes one pixel of an organism a little different from the next.
@@ -291,7 +287,7 @@ namespace ConwaysGameOfLife.Microscope
                 {
                     light = Vector3.Lerp(light, GetBodyLight(x, y, i) * CellBrightness, cover);
                 }
-                mPixels[i] = ToPixel((light + GlowColour * glow) * GetVignette(x, y), GetGrain(x, y));
+                mPixels[i] = Camera.ToPixel((light + GlowColour * glow) * GetVignette(x, y), Camera.GetGrain(x, y));
             }
         }
 
@@ -398,7 +394,7 @@ namespace ConwaysGameOfLife.Microscope
             {
                 light = Vector3.Lerp(light, GetRimLight(x, y, distance), rim);
             }
-            return ToPixel(light, GetGrain(x, y), opacity);
+            return Camera.ToPixel(light, Camera.GetGrain(x, y), opacity);
         }
 
         private static float GetDistance(int x, int y)
@@ -506,43 +502,6 @@ namespace ConwaysGameOfLife.Microscope
                 }
             });
             return textures;
-        }
-
-        /// <summary>
-        /// A slight speckle all over, as in a photo taken in the dark.
-        /// </summary>
-        private static float GetGrain(int x, int y)
-        {
-            return (Noise.GetRandom(x, y, 77) - 0.5f) * 4;
-        }
-
-        /// <summary>
-        /// How bright each amount of light looks in a photo. Very bright light fades to white instead of being cut off.
-        /// </summary>
-        private static byte[] CreateCamera()
-        {
-            byte[] camera = new byte[BrightestLight * CameraSteps];
-            for (int i = 0; i < camera.Length; i++)
-            {
-                double light = Exposure * i / CameraSteps;
-                double shown = light * (2.51 * light + 0.03) / (light * (2.43 * light + 0.59) + 0.14); //A curve widely used for films and games.
-                camera[i] = (byte)(255 * Math.Pow(Math.Clamp(shown, 0, 1), 1 / 1.9));
-            }
-            return camera;
-        }
-
-        private static int ToPixel(Vector3 light, float grain, float opacity = 1)
-        {
-            int red = ToByte(light.X, grain, opacity);
-            int green = ToByte(light.Y, grain, opacity);
-            int blue = ToByte(light.Z, grain, opacity);
-            return ((int)(255 * opacity) << 24) | (red << 16) | (green << 8) | blue;
-        }
-
-        private static int ToByte(float light, float grain, float opacity)
-        {
-            int entry = Math.Clamp((int)(light * CameraSteps), 0, BrightestLight * CameraSteps - 1);
-            return (int)(Math.Clamp(sCamera[entry] + grain, 0, 255) * opacity);
         }
     }
 }

@@ -77,6 +77,8 @@
                               Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}"/>
             <microscope:VentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
                               Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}"/>
+            <microscope:DeepVentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsDeepVent, Converter={StaticResource VisibleIfTrue}}"/>
             <Grid Grid.Column="7" Grid.RowSpan="6" Width="236" ClipToBounds="True"
                   Visibility="{Binding IsNotebookOpen, Converter={StaticResource VisibleIfTrue}}">
                 <Rectangle Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}">
@@ -93,6 +95,15 @@
                             <GradientStop Color="#080C18" Offset="0"/>
                             <GradientStop Color="#100C14" Offset="0.55"/>
                             <GradientStop Color="#2C100C" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Visibility="{Binding IsDeepVent, Converter={StaticResource VisibleIfTrue}}">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#050C14" Offset="0"/>
+                            <GradientStop Color="#0C0C10" Offset="0.6"/>
+                            <GradientStop Color="#26100A" Offset="1"/>
                         </LinearGradientBrush>
                     </Rectangle.Fill>
                 </Rectangle>
