@@ -1,26 +1,42 @@
 ﻿using System;
-using System.IO;
 using System.Media;
 
 namespace ConwaysGameOfLife.Sound
 {
-    public class SoundManager
+    public enum Track { None, Theme, PrimordialSoup };
+
+    public static class SoundManager
     {
-        private static readonly SoundPlayer s_player = new SoundPlayer(Resource.Theme);
+        private static readonly Lazy<SoundPlayer> s_theme = new Lazy<SoundPlayer>(() => new SoundPlayer(Resource.Theme));
+        private static readonly Lazy<SoundPlayer> s_primordialSoup = new Lazy<SoundPlayer>(() => new SoundPlayer(PrimordialSoup.CreateWave()));
+        private static Track s_playing = Track.None;
 
-        static SoundManager()
+        /// <summary>
+        /// Loop a track in place of the last one. A track that is already playing carries on without a break.
+        /// </summary>
+        public static void Play(Track track)
         {
-            s_player.Stream = Resource.Theme;
+            if (track == s_playing)
+            {
+                return;
+            }
+
+            GetPlayer(s_playing)?.Stop();
+            GetPlayer(track)?.PlayLooping();
+            s_playing = track;
         }
 
-        public static void PlayTheme()
+        private static SoundPlayer GetPlayer(Track track)
         {
-            s_player.PlayLooping();
-        }
-
-        public static void StopTheme()
-        {
-            s_player.Stop();
+            switch (track)
+            {
+                case Track.Theme:
+                    return s_theme.Value;
+                case Track.PrimordialSoup:
+                    return s_primordialSoup.Value;
+                default:
+                    return null;
+            }
         }
     }
 }

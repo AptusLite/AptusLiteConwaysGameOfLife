@@ -238,7 +238,7 @@ namespace ConwaysGameOfLife.ViewModels
             CreateCells();
             State = STATE.STOP;
             Task.Run(GameLoop);
-            Task.Run(PlayTheme);
+            UpdateSound();
         }
 
         private void GameLoop()
@@ -703,7 +703,7 @@ namespace ConwaysGameOfLife.ViewModels
             System.Windows.Application.Current.Shutdown();
         }
 
-        private static volatile ColourMode mColourMode = ColourMode.Normal;
+        private static volatile ColourMode mColourMode = ColourMode.Darkfield; //Look when the game is opened.
         public static ColourMode CurrentColourMode
         {
             get
@@ -736,6 +736,7 @@ namespace ConwaysGameOfLife.ViewModels
                     Cells.ToList().ForEach(c => c.RefreshColour());
                     NotifyPropertyChanged("SelectedColourMode");
                     NotifyPropertyChanged("IsMicroscope");
+                    UpdateSound();
                 }
             }
         }
@@ -919,35 +920,26 @@ namespace ConwaysGameOfLife.ViewModels
                 if (m_sound != value)
                 {
                     m_sound = value;
-                    if (m_sound)
-                    {
-                        PlayTheme();
-                    }
-                    else
-                    {
-                        StopTheme();
-                    }
+                    UpdateSound();
                     NotifyPropertyChanged();
                 }
             }
         }
 
-        public void PlayTheme()
-        {
-            if (Sound)
-            {
-                Task.Run(() =>
-                {
-                    SoundManager.PlayTheme();
-                });
-            }
-        }
+        private readonly object mSoundLock = new object();
 
-        private static void StopTheme()
+        /// <summary>
+        /// Play the sound that goes with the look, or none if Sound is not ticked.
+        /// </summary>
+        private void UpdateSound()
         {
             Task.Run(() =>
             {
-                SoundManager.StopTheme();
+                lock (mSoundLock) //One at a time, each using the latest choices, so quick changes always end up right.
+                {
+                    Track track = IsMicroscope ? Track.PrimordialSoup : Track.Theme;
+                    SoundManager.Play(Sound ? track : Track.None);
+                }
             });
         }
 

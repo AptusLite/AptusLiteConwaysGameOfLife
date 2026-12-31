@@ -45,7 +45,12 @@ Drawing:
  - Click a cell to switch it on or off, or hold the left mouse button and drag to draw.
  - Start dragging on a live cell to erase instead.
 
+Sound:
+ - Tick it for music, or for a bubbling primordial soup with the microscope looks.
+   The soup is created by ConwaysGameOfLife/Sound/PrimordialSoup.cs, not recorded.
+
 Look:
+ - The game opens with Darkfield. Choose another from the Look list.
  - Normal: every live cell is the same colour.
  - Techno: random colours.
  - Fire: cells are born yellow and darken to deep red as they age. When they die they leave an ember that fades away.
