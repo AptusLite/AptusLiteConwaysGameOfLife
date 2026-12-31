@@ -19,6 +19,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Configuration;
+using System.Diagnostics;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -192,10 +193,9 @@ namespace ConwaysGameOfLife.ViewModels
 
         private void GameLoop()
         {
-            DateTime startFrameTime;
+            TimeSpan startFrameTime = mClock.Elapsed;        //Time at start of this frame
             while (true)
             {
-                startFrameTime = DateTime.Now;              //Time at start of this frame
                 ApplyPendingWrapEdges();
                 LoadPendingPattern();
                 switch (State)
@@ -238,7 +238,7 @@ namespace ConwaysGameOfLife.ViewModels
                             break;
                         }
                 }
-                FrameSleep(startFrameTime); //Sleep between frames.
+                startFrameTime = FrameSleep(startFrameTime); //Sleep between frames.
             }
         }
 
@@ -306,6 +306,7 @@ namespace ConwaysGameOfLife.ViewModels
                     {
                         State = STATE.STOP;
                         Interlocked.Exchange(ref mPendingPattern, value);
+                        mWakeGameLoop.Set();
                     }
                     NotifyPropertyChanged("SelectedPattern");
                 }
@@ -446,15 +447,23 @@ namespace ConwaysGameOfLife.ViewModels
             return (position + mCellByCell) % mCellByCell;
         }
 
+        private readonly Stopwatch mClock = Stopwatch.StartNew();
+        private readonly AutoResetEvent mWakeGameLoop = new AutoResetEvent(false); //Set to act on user input without waiting for the next frame.
+
         /// <summary>
-        /// Frame should last TimeBetweenGenerationsInMilliseconds in total.
+        /// Frame should last TimeBetweenGenerationsInMilliseconds in total, unless the game loop is woken early.
         /// </summary>
         /// <param name="startFrameTime"></param>
-        private void FrameSleep(DateTime startFrameTime)
+        /// <returns>Start time of the next frame</returns>
+        private TimeSpan FrameSleep(TimeSpan startFrameTime)
         {
-            int timeRunning = Convert.ToInt32(DateTime.Now.Subtract(startFrameTime).TotalMilliseconds);
-            timeRunning = TimeBetweenGenerationsInMilliseconds - timeRunning < 0 ? 0 : timeRunning;
-            Thread.Sleep(TimeBetweenGenerationsInMilliseconds - timeRunning); 
+            TimeSpan nextFrameTime = startFrameTime + TimeSpan.FromMilliseconds(TimeBetweenGenerationsInMilliseconds);
+            TimeSpan timeLeft = nextFrameTime - mClock.Elapsed;
+            if (timeLeft <= TimeSpan.Zero || mWakeGameLoop.WaitOne(timeLeft))
+            {
+                return mClock.Elapsed; //Running late, or woken early, so start afresh from now.
+            }
+            return nextFrameTime; //Not the time now, as waits overrun slightly and that would add up.
         }
 
         private ICommand _startCmd = null;
@@ -605,6 +614,7 @@ namespace ConwaysGameOfLife.ViewModels
                 if(mState != value)
                 {
                     mState = value;
+                    mWakeGameLoop.Set();
                     NotifyPropertyChanged("State");
                 }
             }
