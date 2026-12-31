@@ -31,6 +31,13 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+        <Style TargetType="Label">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                    <Setter Property="Foreground" Value="White"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <CollectionViewSource x:Key="PatternsByCategory" Source="{x:Static patterns:PatternLibrary.All}">
             <CollectionViewSource.GroupDescriptions>
                 <PropertyGroupDescription PropertyName="Category"/>
@@ -61,6 +68,8 @@
                 <RowDefinition Height="1*"/>
                 <RowDefinition Height="15*"/>
             </Grid.RowDefinitions>
+            <microscope:UnderwaterBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
             <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
