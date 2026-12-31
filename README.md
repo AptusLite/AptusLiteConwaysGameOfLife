@@ -17,9 +17,15 @@ See https://en.wikipedia.org/wiki/John_Horton_Conway also for more information a
 For Developers:
  - The ConwaysGameOfLife folder contains the source code.
 
-Installer:
- - ConwaysGameOfLifeSetupIntalltionFiles.zip installs the original 2021 version on a Windows PC.
-   It does not include any of the newer features described below. A replacement is planned.
+Download and play (64-bit Windows 10 or 11):
+ 1. Download AptusLiteConwaysGameOfLife.zip from the latest release:
+    https://github.com/AptusLite/AptusLiteConwaysGameOfLife/releases/latest
+ 2. Right-click the zip and choose Extract All.
+ 3. Open the extracted folder and double-click AptusLiteConwaysGameOfLife.exe. Keep it with the other files, as it needs them to run.
+
+ - There is nothing to install, not even .NET. To remove the game, delete the folder.
+ - The game is not signed, so Windows may show "Windows protected your PC" the first time. If you downloaded it from the page above,
+   you can choose More info, then Run anyway. The release notes give the zip's SHA-256, to check that your download is the same file.
 
 Build and run in VS Code (Windows only):
  1. Install the .NET 10 SDK (https://dotnet.microsoft.com/download/dotnet/10.0) and Microsoft's C# extension for VS Code.
@@ -98,3 +104,7 @@ Look:
  - Deep Vent: a more realistic Vent. The organisms are wet and see-through, and are lit by cool light from above and heat from below.
    Rough chimneys give off dark smoke, among tube worms with feathery plumes. All of it is worked out by the code, not from photos.
    The brightness of the organisms can be changed at the top of ConwaysGameOfLife/Microscope/DeepVentRenderer.cs.
+
+Licence and warranty:
+ - This game is free software under the GNU General Public License, version 3 or later. It is provided "as is", without warranty of any kind,
+   and you use it at your own risk, to the extent permitted by law. See sections 15 and 16 of the LICENSE file for the full terms.
