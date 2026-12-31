@@ -24,8 +24,8 @@ Download and play (64-bit Windows 10 or 11):
  3. Open the extracted folder and double-click AptusLiteConwaysGameOfLife.exe. Keep it with the other files, as it needs them to run.
 
  - There is nothing to install, not even .NET. To remove the game, delete the folder.
- - The game is not signed, so Windows may show "Windows protected your PC" the first time. If you downloaded it from the page above,
-   you can choose More info, then Run anyway. The release notes give the zip's SHA-256, to check that your download is the same file.
+ - The game is not signed, so Windows may show "Windows protected your PC" the first time.
+   The release notes give the zip's SHA-256, to check that your download is the same file.
 
 Build and run in VS Code (Windows only):
  1. Install the .NET 10 SDK (https://dotnet.microsoft.com/download/dotnet/10.0) and Microsoft's C# extension for VS Code.
