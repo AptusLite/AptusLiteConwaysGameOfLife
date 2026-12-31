@@ -25,7 +25,7 @@ namespace ConwaysGameOfLife.Sound
     public static class LifeSounds
     {
         private const int Variations = 24;              //Different bubbles to choose from, so they do not sound repetitive.
-        private const double Amount = 0.8;              //Raise for more sounds, or lower for fewer.
+        private const double Amount = 0.1;              //Raise for more sounds, or lower for fewer.
         private const double BusiestSpeed = 5;          //Generations per second. Above this, each has fewer sounds, to avoid a roar.
         private const double LongestSpread = 0.4;       //Seconds that the sounds of one generation are spread over.
         private const double BirthVolume = 0.15;

@@ -529,7 +529,7 @@ namespace ConwaysGameOfLife.ViewModels
             }
 
             Food.Drop((Point)((Vector)point / RatioOfCellToCanvas), WrapEdges);
-            mNotes.Write("Fed the dish");
+            mNotes.Write("Fed the dish", Mark.Fed);
             if (State == STATE.PAUSE && Status == STATUS.STABLE)
             {
                 State = STATE.START;
@@ -613,7 +613,7 @@ namespace ConwaysGameOfLife.ViewModels
 
             PopulationCount = HowManyAreAlive();
             Status = STATUS.RUNNING;
-            mNotes.Write("Spark struck!");
+            mNotes.Write("Spark struck!", Mark.Spark);
             if (Sound && IsMicroscope)
             {
                 SoundManager.PlayThunder();

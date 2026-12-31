@@ -29,8 +29,10 @@ namespace ConwaysGameOfLife.Notebook
     public class NotebookView : FrameworkElement
     {
         private const double LineSpacing = 20;
-        private const double TallestRow = 40;       //For each species. Shorter if there are many to fit in.
-        private const double RoomForSpecies = 250;
+        private const double TallestRow = 34;       //For each species. Shorter if there are many to fit in.
+        private const double RoomForSpecies = 232;
+        private const double GraphHeight = 46;
+        private const int ShortestGraph = 60;       //Generations across the page, so that a new line starts small and grows.
         private const double RedLine = 30;          //From the edge of the paper to the red line.
         private const double TextLeft = 38;
 
@@ -42,6 +44,7 @@ namespace ConwaysGameOfLife.Notebook
         private static readonly Brush RedInk = CreateBrush(Color.FromRgb(176, 44, 40));
         private static readonly Brush Pencil = CreateBrush(Color.FromRgb(84, 80, 84));
         private static readonly Brush Highlighter = CreateBrush(Color.FromArgb(120, 255, 232, 60));
+        private static readonly Brush FoodBrush = CreateBrush(Color.FromRgb(226, 150, 30));
         private static readonly Brush CellBrush = CreateBrush(Color.FromArgb(60, 176, 60, 44));
 
         public static readonly DependencyProperty PageProperty = DependencyProperty.Register(
@@ -104,7 +107,8 @@ namespace ConwaysGameOfLife.Notebook
             DrawText(drawingContext, "Lab Notebook", TextLeft, 2, 17, Ink, HeavyHandwriting);
             DrawText(drawingContext, "Dish: " + (Page.Dish ?? "unnamed sample"), TextLeft, 27, 11, Pencil, Handwriting);
             double y = DrawSpecies(drawingContext, 56);
-            DrawObservations(drawingContext, y + 6, ActualHeight - 58);
+            DrawObservations(drawingContext, y + 6, ActualHeight - 128);
+            DrawGraph(drawingContext, new Rect(TextLeft + 4, ActualHeight - 106, ActualWidth - TextLeft - 18, GraphHeight));
             DrawText(drawingContext, "Most alive: " + Page.MostAlive, TextLeft, ActualHeight - 52, 11.5, Pencil, Handwriting, -3);
             DrawText(drawingContext, "Species found: " + Page.SpeciesFound + " of " + SpeciesCatalogue.All.Count,
                 TextLeft, ActualHeight - 31, 11.5, Pencil, Handwriting, -2);
@@ -156,6 +160,59 @@ namespace ConwaysGameOfLife.Notebook
                 DrawText(drawingContext, observation.Text, RedLine + 38, y, 11.5, Ink, Handwriting, 0, ActualWidth - RedLine - 44);
                 y += LineSpacing;
             }
+        }
+
+        /// <summary>
+        /// The population from generation 0 until now, in pencil.
+        /// </summary>
+        private void DrawGraph(DrawingContext drawingContext, Rect area)
+        {
+            Graph graph = Page.Graph;
+            Pen axis = new Pen(Pencil, 1);
+            drawingContext.DrawLine(axis, new Point(area.Left, area.Top - 2), new Point(area.Left - 1, area.Bottom + 3));
+            drawingContext.DrawLine(axis, new Point(area.Left - 4, area.Bottom), new Point(area.Right, area.Bottom + 1));
+            DrawText(drawingContext, "Population", area.Left - 2, area.Top - 20, 10, Pencil, Handwriting);
+
+            double perGeneration = area.Width / Math.Max(ShortestGraph, graph.LastGeneration);
+            int highest = Math.Max(1, graph.Populations.DefaultIfEmpty().Max());
+            List<Point> points = graph.Populations.Select((population, i) => new Point(
+                area.Left + Math.Min(i * graph.GenerationsEach, graph.LastGeneration) * perGeneration,
+                area.Bottom - population * area.Height / highest)).ToList();
+            if (points.Count > 1)
+            {
+                StreamGeometry line = new StreamGeometry();
+                using (StreamGeometryContext shape = line.Open())
+                {
+                    shape.BeginFigure(points[0], false, false);
+                    shape.PolyLineTo(points.Skip(1).ToList(), true, true);
+                }
+                drawingContext.DrawGeometry(null, new Pen(Pencil, 1.3) { LineJoin = PenLineJoin.Round }, line);
+            }
+
+            foreach (var (generation, mark) in graph.Marks)
+            {
+                DrawMark(drawingContext, mark, new Point(area.Left + generation * perGeneration, area.Bottom));
+            }
+        }
+
+        /// <summary>
+        /// A golden grain for food, or a red bolt for a spark.
+        /// </summary>
+        private static void DrawMark(DrawingContext drawingContext, Mark mark, Point place)
+        {
+            if (mark == Mark.Fed)
+            {
+                drawingContext.DrawEllipse(FoodBrush, new Pen(Pencil, 0.7), place, 3, 3);
+                return;
+            }
+
+            StreamGeometry bolt = new StreamGeometry();
+            using (StreamGeometryContext shape = bolt.Open())
+            {
+                shape.BeginFigure(place + new Vector(2, -8), false, false);
+                shape.PolyLineTo(new[] { place + new Vector(-2.5, -1), place + new Vector(2.5, -2), place + new Vector(-1.5, 5) }, true, true);
+            }
+            drawingContext.DrawGeometry(null, new Pen(RedInk, 1.6), bolt);
         }
 
         /// <summary>

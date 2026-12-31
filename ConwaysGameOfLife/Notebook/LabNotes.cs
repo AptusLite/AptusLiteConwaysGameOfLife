@@ -26,7 +26,8 @@ namespace ConwaysGameOfLife.Notebook
     /// Everything written on the page at one moment.
     /// </summary>
     /// <param name="Changing">Clumps of cells that are not recognised, or not yet</param>
-    public record Page(string Dish, IReadOnlyList<Count> InDish, int Changing, IReadOnlyList<Observation> Observations, int MostAlive, int SpeciesFound);
+    public record Page(string Dish, IReadOnlyList<Count> InDish, int Changing, IReadOnlyList<Observation> Observations, int MostAlive, int SpeciesFound,
+        Graph Graph);
 
     /// <summary>
     /// Watches the board, and decides what to write in the lab notebook.
@@ -63,6 +64,7 @@ namespace ConwaysGameOfLife.Notebook
         private readonly Dictionary<Species, int> mMostAtOnce = new Dictionary<Species, int>();
         private readonly List<Observation> mObservations = new List<Observation>();
         private readonly List<bool[]> mHistory = new List<bool[]>();       //Most recent last.
+        private readonly PopulationHistory mPopulations = new PopulationHistory();
         private List<Subject> mSubjects = new List<Subject>();
         private string mDish = null;
         private int mGeneration = 0;
@@ -109,6 +111,18 @@ namespace ConwaysGameOfLife.Notebook
             }
         }
 
+        /// <summary>
+        /// Write down something the user did, and mark it on the graph.
+        /// </summary>
+        public void Write(string text, Mark mark)
+        {
+            lock (mLock)
+            {
+                Add(text);
+                mPopulations.AddMark(mGeneration, mark);
+            }
+        }
+
         public Page GetPage()
         {
             lock (mLock)
@@ -119,7 +133,7 @@ namespace ConwaysGameOfLife.Notebook
                     .Where(c => c.Number > 0)
                     .ToList();
                 int changing = mUnknown + mSubjects.Count(s => !s.IsBelieved);
-                return new Page(mDish, inDish, changing, mObservations.ToList(), mMostAlive, mFound.Count);
+                return new Page(mDish, inDish, changing, mObservations.ToList(), mMostAlive, mFound.Count, mPopulations.GetGraph());
             }
         }
 
@@ -163,7 +177,9 @@ namespace ConwaysGameOfLife.Notebook
                     mIsRepeating = false;
                 }
                 Follow(Recogniser.Look(alive, cellByCell, wrap), cellByCell, wrap, isSameGeneration);
-                mMostAlive = Math.Max(mMostAlive, alive.Count(a => a));
+                int population = alive.Count(a => a);
+                mMostAlive = Math.Max(mMostAlive, population);
+                mPopulations.Add(generation, population);
                 if (!isSameGeneration)
                 {
                     int period = FindPeriod(alive);
@@ -190,6 +206,7 @@ namespace ConwaysGameOfLife.Notebook
             mMostAtOnce.Clear();
             mObservations.Clear();
             mHistory.Clear();
+            mPopulations.Clear();
             Add(firstObservation);
         }
 
