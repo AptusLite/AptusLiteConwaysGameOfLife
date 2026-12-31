@@ -24,6 +24,7 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using ConwaysGameOfLife.Patterns;
 using ConwaysGameOfLife.Sound;
 
 namespace ConwaysGameOfLife.ViewModels
@@ -184,7 +185,9 @@ namespace ConwaysGameOfLife.ViewModels
         public enum STATUS { EXTINCT, STABLE, RUNNING, MAX_GENERATION };
 
         private static int TimeBetweenGenerationsInMilliseconds = Convert.ToInt32(ConfigurationManager.AppSettings["TimeBetweenGenerationsInMilliseconds"]);
-        private static int mCellByCell = 45; //Default, and maximum amount of X-by-Y cells.
+        private const int MaxCellByCell = 45; //Maximum amount of X-by-Y cells.
+        private const int PatternMargin = 5; //Empty cells wanted on each side of a pattern, so it has room to move.
+        private static int mCellByCell = MaxCellByCell; //Default amount of X-by-Y cells.
         public static int RatioOfCellToCanvas = 10; 
         public int Width { get; set; } = mCellByCell * RatioOfCellToCanvas;
         public int Height { get; set; } = mCellByCell * RatioOfCellToCanvas;
@@ -206,6 +209,7 @@ namespace ConwaysGameOfLife.ViewModels
             while (true)
             {
                 startFrameTime = DateTime.Now;              //Time at start of this frame
+                LoadPendingPattern();
                 switch (State)
                 {
                     case STATE.START:
@@ -223,7 +227,11 @@ namespace ConwaysGameOfLife.ViewModels
                         }
                     case STATE.CLEAR:
                         {
-                            App.Current.Dispatcher.Invoke(() => CreateCells());
+                            App.Current.Dispatcher.Invoke(() =>
+                            {
+                                CreateCells();
+                                ClearSelectedPattern();
+                            });
                             State = STATE.STOP;
                             Status = STATUS.EXTINCT;
                             GridSizeSliderEnabled = true;
@@ -278,11 +286,83 @@ namespace ConwaysGameOfLife.ViewModels
             {
                 if(mCellByCell != value)
                 {
-                    mCellByCell = value;
-                    CreateCells();
-                    NotifyPropertyChanged("CellByCell");
+                    ResizeGrid(value);
+                    ClearSelectedPattern();
                 }
             }
+        }
+
+        private void ResizeGrid(int cellByCell)
+        {
+            mCellByCell = cellByCell;
+            CreateCells();
+            NotifyPropertyChanged("CellByCell");
+        }
+
+        private Pattern mPendingPattern = null; //Chosen by the user, but not yet on the board.
+        private Pattern mSelectedPattern = null;
+        /// <summary>
+        /// The starting pattern chosen by the user. Choosing one stops the game and puts the pattern on the board.
+        /// </summary>
+        public Pattern SelectedPattern
+        {
+            get
+            {
+                return mSelectedPattern;
+            }
+            set
+            {
+                if (mSelectedPattern != value)
+                {
+                    mSelectedPattern = value;
+                    if (value != null)
+                    {
+                        State = STATE.STOP;
+                        Interlocked.Exchange(ref mPendingPattern, value);
+                    }
+                    NotifyPropertyChanged("SelectedPattern");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Empty the selection, so that the same pattern can be chosen again.
+        /// </summary>
+        private void ClearSelectedPattern()
+        {
+            SelectedPattern = null;
+        }
+
+        /// <summary>
+        /// Called by the game loop, so that the board is never changed part way through a generation.
+        /// </summary>
+        private void LoadPendingPattern()
+        {
+            Pattern pattern = Interlocked.Exchange(ref mPendingPattern, null);
+            if (pattern != null)
+            {
+                App.Current.Dispatcher.Invoke(() => PlacePattern(pattern));
+            }
+        }
+
+        /// <summary>
+        /// Replace whatever is on the board with the pattern, in the centre.
+        /// </summary>
+        private void PlacePattern(Pattern pattern)
+        {
+            if (CellByCell < Math.Min(MaxCellByCell, Math.Max(pattern.Width, pattern.Height) + 2 * PatternMargin))
+            {
+                ResizeGrid(MaxCellByCell);
+            }
+
+            int left = (CellByCell - pattern.Width) / 2;
+            int top = (CellByCell - pattern.Height) / 2;
+            HashSet<int> liveCells = pattern.LiveCells.Select(c => (top + c.Y) * CellByCell + left + c.X).ToHashSet();
+            for (int i = 0; i < Cells.Count; i++)
+            {
+                Cells[i].Alive = Cells[i].TempStateDuringNextStepCalculation = liveCells.Contains(i);
+            }
+            GenerationNumber = PopulationCount = 0;
         }
 
         private bool mGridSizeSliderEnabled = true;

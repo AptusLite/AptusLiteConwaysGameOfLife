@@ -30,3 +30,9 @@ Build and run in VS Code (Windows only):
 	dotnet run --project ConwaysGameOfLife/ConwaysGameOfLife.csproj
 
  Note: ConwaysGameOfLife.slnx contains just the game. ConwaysGameOfLife/ConwaysGameOfLife.sln also contains the installer project, which needs the full Visual Studio.
+
+Starting patterns:
+ - Choose one from the Pattern list, then press START. Choosing a pattern replaces whatever is on the board.
+ - CLEAR empties the board and the selection, so the same pattern can be chosen again.
+ - Max Generation set to 0 means the game runs with no limit.
+ - To add a pattern, draw it in ConwaysGameOfLife/Patterns/PatternLibrary.cs.
