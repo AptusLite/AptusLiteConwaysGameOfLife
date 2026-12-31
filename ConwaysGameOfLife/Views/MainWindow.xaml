@@ -144,7 +144,10 @@
                 <TextBox x:Name="txtStatus" TextAlignment="Center" Margin="5, 0" Text="{Binding Status}" IsEnabled="False"/>
             </StackPanel>
             <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <ItemsControl ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}" >
+                <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
+                              MouseLeftButtonDown="Board_MouseLeftButtonDown"
+                              MouseMove="Board_MouseMove"
+                              MouseLeftButtonUp="Board_MouseLeftButtonUp">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
                             <Canvas />
@@ -163,11 +166,7 @@
                                        Stroke="Gray"
                                        StrokeThickness="0.5"
                                        Margin="1"
-                                       Fill="{Binding ColourStr}">
-                                <Rectangle.InputBindings>
-                                    <MouseBinding x:Name="Toggle" Gesture="LeftClick" Command="{Binding ToggleCmd}" />
-                                </Rectangle.InputBindings>
-                            </Rectangle>
+                                       Fill="{Binding ColourStr}"/>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>

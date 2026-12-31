@@ -24,6 +24,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows;
 using System.Windows.Input;
 using ConwaysGameOfLife.Patterns;
 using ConwaysGameOfLife.Sound;
@@ -486,6 +487,44 @@ namespace ConwaysGameOfLife.ViewModels
                 return mClock.Elapsed; //Running late, or woken early, so start afresh from now.
             }
             return nextFrameTime; //Not the time now, as waits overrun slightly and that would add up.
+        }
+
+        private bool mDrawAlive;        //True if this drag draws cells, false if it erases them.
+        private Point mLastDrawPoint;
+
+        /// <summary>
+        /// Start on a dead cell to draw, or on a live cell to erase.
+        /// </summary>
+        public void StartDrawing(Point point)
+        {
+            mDrawAlive = !(GetCellAt(point)?.Alive ?? false);
+            mLastDrawPoint = point;
+            ContinueDrawing(point);
+        }
+
+        /// <summary>
+        /// Draw a line from the last point, as a fast mouse skips over cells.
+        /// </summary>
+        public void ContinueDrawing(Point point)
+        {
+            Vector move = point - mLastDrawPoint;
+            int steps = (int)(move.Length / (RatioOfCellToCanvas / 4.0)) + 1; //About four per cell, so none are missed.
+            for (int i = 1; i <= steps; i++)
+            {
+                Cell cell = GetCellAt(mLastDrawPoint + move * i / steps);
+                if (cell != null)
+                {
+                    cell.Alive = cell.TempStateDuringNextStepCalculation = mDrawAlive;
+                }
+            }
+            mLastDrawPoint = point;
+        }
+
+        private Cell GetCellAt(Point point)
+        {
+            int x = (int)Math.Floor(point.X / RatioOfCellToCanvas);
+            int y = (int)Math.Floor(point.Y / RatioOfCellToCanvas);
+            return IsOnBoard(x) && IsOnBoard(y) ? Cells[y * CellByCell + x] : null;
         }
 
         private ICommand _startCmd = null;

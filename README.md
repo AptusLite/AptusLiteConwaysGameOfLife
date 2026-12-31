@@ -42,3 +42,7 @@ Wrap Edges:
 
 Speed:
  - Use the Speed slider to run at 1 to 30 generations per second. It can be moved while the game is running.
+
+Drawing:
+ - Click a cell to switch it on or off, or hold the left mouse button and drag to draw.
+ - Start dragging on a live cell to erase instead.
