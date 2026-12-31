@@ -55,6 +55,12 @@ Sound:
    The soup is created by ConwaysGameOfLife/Sound/PrimordialSoup.cs, not recorded.
  - With the microscope looks you can also hear the game: births make small bubbles, and deaths make low plops.
 
+Lab Notebook:
+ - Names what it recognises in the dish, such as Gliders and Blocks, and keeps a diary of what happens.
+ - Something has to last a few generations before it is written down. Anything not recognised is counted as unidentified.
+ - Open or close it from the Menu.
+ - To add something for it to recognise, draw it in ConwaysGameOfLife/Notebook/SpeciesCatalogue.cs.
+
 Look:
  - The game opens with Vent. Choose another from the Look list.
  - Normal: every live cell is the same colour.

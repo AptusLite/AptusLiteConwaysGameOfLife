@@ -22,12 +22,13 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife.ViewModels"
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
+        xmlns:notebook="clr-namespace:ConwaysGameOfLife.Notebook"
         xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
         Icon="/AppIcon.ico"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
-        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="600">
+        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="836">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
@@ -59,6 +60,7 @@
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="4*"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="1*"/>
@@ -72,6 +74,27 @@
                               Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}"/>
             <microscope:VentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
                               Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}"/>
+            <Grid Grid.Column="7" Grid.RowSpan="6" Width="236" ClipToBounds="True"
+                  Visibility="{Binding IsNotebookOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#268496" Offset="0"/>
+                            <GradientStop Color="#062442" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Rectangle Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#080C18" Offset="0"/>
+                            <GradientStop Color="#100C14" Offset="0.55"/>
+                            <GradientStop Color="#2C100C" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <notebook:NotebookView Page="{Binding NotebookPage}" Margin="8,26,8,8"/>
+            </Grid>
             <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -114,9 +137,10 @@
                 <Button Content="STOP" Grid.Row="5" Margin="5" Command="{Binding StopCmd}"/>
                 <Button Content="CLEAR" Grid.Row="6" Margin="5" Command="{Binding ClearCmd}"/>
             </Grid>
-            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="7">
+            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="8">
                 <Menu >
                     <MenuItem Header="Menu">
+                        <MenuItem Header="Lab Notebook" IsCheckable="True" IsChecked="{Binding IsNotebookOpen}"/>
                         <MenuItem Header="About" Command="{Binding AboutCmd}"/>
                         <MenuItem Header="Exit" Command="{Binding ExitCmd}"/>
                     </MenuItem>
@@ -159,7 +183,7 @@
                 <Label HorizontalAlignment="Center">Status:</Label>
                 <TextBox x:Name="txtStatus" TextAlignment="Center" Margin="5, 0" Text="{Binding Status}" IsEnabled="False"/>
             </StackPanel>
-            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="5" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <Grid>
                     <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
                                   MouseLeftButtonDown="Board_MouseLeftButtonDown"

@@ -21,12 +21,21 @@ namespace ConwaysGameOfLife
     /// </summary>
     public partial class MainWindow : Window
     {
+        private const double NotebookWidth = 236; //The same as in MainWindow.xaml.
+
         public MainWindow()
         {
             InitializeComponent();
             ViewModelCells viewModel = (ViewModelCells)DataContext;
             viewModel.SparkStruck += strikes =>
                 lightning.Strike(strikes.Select(s => microscope.FromBoardPosition(s, viewModel.CellByCell)).ToList());
+            viewModel.PropertyChanged += (sender, e) =>
+            {
+                if (e.PropertyName == "IsNotebookOpen")
+                {
+                    Width += viewModel.IsNotebookOpen ? NotebookWidth : -NotebookWidth;
+                }
+            };
         }
 
         private void Board_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

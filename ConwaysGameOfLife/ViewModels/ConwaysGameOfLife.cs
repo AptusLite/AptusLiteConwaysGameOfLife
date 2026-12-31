@@ -27,6 +27,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using ConwaysGameOfLife.Notebook;
 using ConwaysGameOfLife.Patterns;
 using ConwaysGameOfLife.Sound;
 
@@ -294,8 +295,73 @@ namespace ConwaysGameOfLife.ViewModels
                             break;
                         }
                 }
+                UpdateNotebook();
                 startFrameTime = FrameSleep(startFrameTime); //Sleep between frames.
             }
+        }
+
+        private static readonly TimeSpan TimeBetweenPages = TimeSpan.FromSeconds(0.2); //Any faster would be a blur.
+        private readonly LabNotes mNotes = new LabNotes();
+        private TimeSpan mLastPage = -TimeBetweenPages;
+
+        private Page mNotebookPage = null;
+        /// <summary>
+        /// What is written in the lab notebook at the moment.
+        /// </summary>
+        public Page NotebookPage
+        {
+            get
+            {
+                return mNotebookPage;
+            }
+            private set
+            {
+                mNotebookPage = value;
+                NotifyPropertyChanged("NotebookPage");
+            }
+        }
+
+        private bool mIsNotebookOpen = true;
+        public bool IsNotebookOpen
+        {
+            get
+            {
+                return mIsNotebookOpen;
+            }
+            set
+            {
+                if (mIsNotebookOpen != value)
+                {
+                    mIsNotebookOpen = value;
+                    NotifyPropertyChanged("IsNotebookOpen");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Called by the game loop after each generation, and while the game is stopped in case the user has drawn something.
+        /// </summary>
+        private void UpdateNotebook()
+        {
+            if (State == STATE.START)
+            {
+                ObserveBoard();
+            }
+            else
+            {
+                App.Current.Dispatcher.Invoke(ObserveBoard); //As the user can change the size of the board while the game is stopped.
+            }
+
+            if (mNotes.IsChanged && mClock.Elapsed - mLastPage >= TimeBetweenPages)
+            {
+                mLastPage = mClock.Elapsed;
+                NotebookPage = mNotes.GetPage();
+            }
+        }
+
+        private void ObserveBoard()
+        {
+            mNotes.Observe(Cells.Select(c => c.Alive).ToArray(), CellByCell, WrapEdges, GenerationNumber);
         }
 
         private void CreateCells()
@@ -311,6 +377,7 @@ namespace ConwaysGameOfLife.ViewModels
             }
 
             CalculateNeighbours();
+            mNotes.StartDish(null);
         }
 
         private void ClearGameOfLifeBoard()
@@ -407,6 +474,7 @@ namespace ConwaysGameOfLife.ViewModels
                 Cells[i].Reset(liveCells.Contains(i));
             }
             GenerationNumber = PopulationCount = 0;
+            mNotes.StartDish(pattern.Name);
         }
 
         private static readonly TimeSpan SparkRecharge = TimeSpan.FromSeconds(0.5); //Also keeps flashes to a safe two per second.
@@ -486,6 +554,7 @@ namespace ConwaysGameOfLife.ViewModels
 
             PopulationCount = HowManyAreAlive();
             Status = STATUS.RUNNING;
+            mNotes.Write("Spark struck!");
             if (Sound && IsMicroscope)
             {
                 SoundManager.PlayThunder();
