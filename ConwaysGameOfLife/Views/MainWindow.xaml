@@ -33,21 +33,42 @@
         Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="836">
 
     <Window.Resources>
-        <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
-        <views:WordsConverter x:Key="Words"/>
-        <Style TargetType="Label">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
-                    <Setter Property="Foreground" Value="White"/>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="MicroscopeMenu.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+            <views:WordsConverter x:Key="Words"/>
+            <Style TargetType="Label">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                        <Setter Property="Foreground" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <CollectionViewSource x:Key="PatternsByCategory" Source="{x:Static patterns:PatternLibrary.All}">
+                <CollectionViewSource.GroupDescriptions>
+                    <PropertyGroupDescription PropertyName="Category"/>
+                </CollectionViewSource.GroupDescriptions>
+            </CollectionViewSource>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <Style TargetType="Window">
+            <Style.Triggers> <!--Match the title bar to the top of the water.-->
+                <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#268496"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsVent}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#080C18"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDeepVent}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#050C14"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
-        <CollectionViewSource x:Key="PatternsByCategory" Source="{x:Static patterns:PatternLibrary.All}">
-            <CollectionViewSource.GroupDescriptions>
-                <PropertyGroupDescription PropertyName="Category"/>
-            </CollectionViewSource.GroupDescriptions>
-        </CollectionViewSource>
-    </Window.Resources>
+    </Window.Style>
 
     <Window.DataContext>
         <local:ViewModelCells/>
