@@ -37,6 +37,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="MicroscopeMenu.xaml"/>
                 <ResourceDictionary Source="MicroscopeButton.xaml"/>
+                <ResourceDictionary Source="MicroscopeList.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
             <views:WordsConverter x:Key="Words"/>

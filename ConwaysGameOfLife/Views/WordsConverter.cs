@@ -27,7 +27,7 @@ namespace ConwaysGameOfLife.Views
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return Regex.Replace(value.ToString(), "(?<=[a-z])(?=[A-Z])", " ");
+            return Regex.Replace(value?.ToString() ?? "", "(?<=[a-z])(?=[A-Z])", " ");
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
