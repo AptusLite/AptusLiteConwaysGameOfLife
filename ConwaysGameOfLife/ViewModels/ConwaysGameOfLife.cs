@@ -1008,7 +1008,7 @@ namespace ConwaysGameOfLife.ViewModels
         {
             get
             {
-                return mColourMode == ColourMode.Vent;
+                return mColourMode == ColourMode.Vent || mColourMode == ColourMode.DeepVent;
             }
         }
 

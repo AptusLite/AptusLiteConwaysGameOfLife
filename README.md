@@ -81,3 +81,5 @@ Look:
    The corners of the grid are hidden by the round lens, but the game carries on there. The window becomes underwater, with drifting plankton.
    Cells swell when they are born and shrink away when they die.
  - Vent: also under the microscope, but beside a hydrothermal vent on the deep sea floor, one of the places life may have begun.
+ - Deep Vent: a more realistic Vent. The organisms are wet and see-through, and are lit by cool light from above and heat from below.
+   Their brightness can be changed at the top of ConwaysGameOfLife/Microscope/DeepVentRenderer.cs.

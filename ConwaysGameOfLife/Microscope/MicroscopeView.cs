@@ -14,6 +14,7 @@
 //   You should have received a copy of the GNU General Public License
 //   along with this program. If not, see<https://www.gnu.org/licenses/>.
 using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -34,7 +35,7 @@ namespace ConwaysGameOfLife.Microscope
         private readonly WriteableBitmap mBitmap = new WriteableBitmap(
             MicroscopeRenderer.Size, MicroscopeRenderer.Size, 96, 96, PixelFormats.Pbgra32, null);
 
-        private MicroscopeRenderer mRenderer = null;
+        private ILensRenderer mRenderer = null;
         private ColourMode mColourMode = ColourMode.Normal;
         private int mRendererCellByCell = 0;
         private TimeSpan mLastUpdate;
@@ -48,6 +49,7 @@ namespace ConwaysGameOfLife.Microscope
 
         public MicroscopeView()
         {
+            Task.Run(DeepVentRenderer.Prepare);
             IsVisibleChanged += (sender, e) =>
             {
                 CompositionTarget.Rendering -= Update;
@@ -132,13 +134,15 @@ namespace ConwaysGameOfLife.Microscope
             }
         }
 
-        private MicroscopeRenderer GetRenderer(ViewModelCells viewModel)
+        private ILensRenderer GetRenderer(ViewModelCells viewModel)
         {
             if (mRenderer == null || mRendererCellByCell != viewModel.CellByCell || mColourMode != viewModel.SelectedColourMode)
             {
                 mColourMode = viewModel.SelectedColourMode;
                 mRendererCellByCell = viewModel.CellByCell;
-                mRenderer = new MicroscopeRenderer(GetLook(mColourMode), mRendererCellByCell);
+                mRenderer = mColourMode == ColourMode.DeepVent
+                    ? new DeepVentRenderer(mRendererCellByCell)
+                    : new MicroscopeRenderer(GetLook(mColourMode), mRendererCellByCell);
             }
             return mRenderer;
         }

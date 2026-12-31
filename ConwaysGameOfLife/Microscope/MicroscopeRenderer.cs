@@ -25,7 +25,7 @@ namespace ConwaysGameOfLife.Microscope
     /// Each live cell adds a soft blob to a "density" map. Where the density is above a threshold there is an organism,
     /// so the blobs of neighbouring cells flow together into one body.
     /// </summary>
-    public class MicroscopeRenderer
+    public class MicroscopeRenderer : ILensRenderer
     {
         public const int Size = 900; //Width and height of the picture in pixels. Shown at half this size, to keep it sharp.
 

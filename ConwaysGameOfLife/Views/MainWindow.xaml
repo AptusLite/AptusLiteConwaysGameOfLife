@@ -23,6 +23,7 @@
         xmlns:local="clr-namespace:ConwaysGameOfLife.ViewModels"
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
         xmlns:feeding="clr-namespace:ConwaysGameOfLife.Feeding"
+        xmlns:views="clr-namespace:ConwaysGameOfLife.Views"
         xmlns:notebook="clr-namespace:ConwaysGameOfLife.Notebook"
         xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
@@ -33,6 +34,7 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+        <views:WordsConverter x:Key="Words"/>
         <Style TargetType="Label">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
@@ -149,7 +151,13 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center">Look:</Label>
-                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="78" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="78" Padding="3,3,0,3" VerticalAlignment="Center">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource Words}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>
