@@ -574,7 +574,7 @@ namespace ConwaysGameOfLife.ViewModels
         {
             PopulationCount = HowManyAreAlive();
 
-            if(GenerationNumber >= MaxGenerationNumber)
+            if(MaxGenerationNumber > 0 && GenerationNumber >= MaxGenerationNumber) //0 means no limit
             {
                 State = STATE.PAUSE;
                 Status = STATUS.MAX_GENERATION;

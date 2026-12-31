@@ -85,7 +85,7 @@
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,5" >
                 <Label HorizontalAlignment="Center">Max Generation:</Label>
-                <TextBox x:Name="txtMaxGen" TextAlignment="Center" Margin="5, 0" Text="{Binding MaxGenerationNumber}" />
+                <TextBox x:Name="txtMaxGen" TextAlignment="Center" Margin="5, 0" Text="{Binding MaxGenerationNumber}" ToolTip="0 means no limit" />
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="3" VerticalAlignment="Bottom" Margin="0,0,0,5">
                 <Label HorizontalAlignment="Center">Generation Num:</Label>
