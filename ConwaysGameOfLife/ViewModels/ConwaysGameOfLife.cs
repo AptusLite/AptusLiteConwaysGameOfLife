@@ -121,6 +121,7 @@ namespace ConwaysGameOfLife.ViewModels
         public void MakeAlive()
         {
             Alive = true;
+            TempStateDuringNextStepCalculation = true;
             NotifyPropertyChanged("ColourStr");
         }
 
