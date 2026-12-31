@@ -814,7 +814,7 @@ namespace ConwaysGameOfLife.ViewModels
             System.Windows.Application.Current.Shutdown();
         }
 
-        private static volatile ColourMode mColourMode = ColourMode.Darkfield; //Look when the game is opened.
+        private static volatile ColourMode mColourMode = ColourMode.Vent; //Look when the game is opened.
         public static ColourMode CurrentColourMode
         {
             get

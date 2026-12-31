@@ -56,7 +56,7 @@ Sound:
  - With the microscope looks you can also hear the game: births make small bubbles, and deaths make low plops.
 
 Look:
- - The game opens with Darkfield. Choose another from the Look list.
+ - The game opens with Vent. Choose another from the Look list.
  - Normal: every live cell is the same colour.
  - Techno: random colours.
  - Fire: cells are born yellow and darken to deep red as they age. When they die they leave an ember that fades away.
