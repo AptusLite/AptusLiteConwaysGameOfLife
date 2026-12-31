@@ -28,21 +28,38 @@ namespace ConwaysGameOfLife
 
         private void Board_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            board.CaptureMouse(); //Keep receiving mouse moves until the button is released.
-            ((ViewModelCells)DataContext).StartDrawing(e.GetPosition(board));
+            ((UIElement)sender).CaptureMouse(); //Keep receiving mouse moves until the button is released.
+            ((ViewModelCells)DataContext).StartDrawing(GetBoardPosition(sender, e));
         }
 
         private void Board_MouseMove(object sender, MouseEventArgs e)
         {
-            if (board.IsMouseCaptured)
+            if (!((UIElement)sender).IsMouseCaptured)
             {
-                ((ViewModelCells)DataContext).ContinueDrawing(e.GetPosition(board));
+                return;
             }
+
+            bool isInView = sender != microscope || microscope.IsInLens(e.GetPosition(microscope));
+            if (isInView)
+            {
+                ((ViewModelCells)DataContext).ContinueDrawing(GetBoardPosition(sender, e));
+            }
+            else
+            {
+                ((ViewModelCells)DataContext).SkipDrawing(GetBoardPosition(sender, e));
+            }
+        }
+
+        private Point GetBoardPosition(object sender, MouseEventArgs e)
+        {
+            return sender == microscope
+                ? microscope.ToBoardPosition(e.GetPosition(microscope), ((ViewModelCells)DataContext).CellByCell)
+                : e.GetPosition(board);
         }
 
         private void Board_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            board.ReleaseMouseCapture();
+            ((UIElement)sender).ReleaseMouseCapture();
         }
     }
 }

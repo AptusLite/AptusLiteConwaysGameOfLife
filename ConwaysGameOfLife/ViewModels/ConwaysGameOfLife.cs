@@ -135,6 +135,14 @@ namespace ConwaysGameOfLife.ViewModels
         private const int LongAgo = 1000; //Far more generations than any colour takes to fade.
         private int mGenerationsSinceChange = LongAgo; //Generations since this cell was born, or since it died.
 
+        public int GenerationsSinceChange
+        {
+            get
+            {
+                return mGenerationsSinceChange;
+            }
+        }
+
         private bool _mAlive;
         public bool Alive 
         { 
@@ -560,6 +568,14 @@ namespace ConwaysGameOfLife.ViewModels
             mLastDrawPoint = point;
         }
 
+        /// <summary>
+        /// Move to a point without drawing, for when the mouse is somewhere the board cannot be seen.
+        /// </summary>
+        public void SkipDrawing(Point point)
+        {
+            mLastDrawPoint = point;
+        }
+
         private Cell GetCellAt(Point point)
         {
             int x = (int)Math.Floor(point.X / RatioOfCellToCanvas);
@@ -719,7 +735,16 @@ namespace ConwaysGameOfLife.ViewModels
                     mColourMode = value;
                     Cells.ToList().ForEach(c => c.RefreshColour());
                     NotifyPropertyChanged("SelectedColourMode");
+                    NotifyPropertyChanged("IsMicroscope");
                 }
+            }
+        }
+
+        public bool IsMicroscope
+        {
+            get
+            {
+                return mColourMode == ColourMode.Pond || mColourMode == ColourMode.Darkfield || mColourMode == ColourMode.Stained;
             }
         }
 

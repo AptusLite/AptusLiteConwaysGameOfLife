@@ -22,6 +22,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife.ViewModels"
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
+        xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
         Icon="\images\AppIcon.png"
         WindowStartupLocation="CenterScreen"
@@ -29,6 +30,7 @@
         Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="600">
 
     <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
         <CollectionViewSource x:Key="PatternsByCategory" Source="{x:Static patterns:PatternLibrary.All}">
             <CollectionViewSource.GroupDescriptions>
                 <PropertyGroupDescription PropertyName="Category"/>
@@ -107,8 +109,8 @@
                 </Menu>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Colours:</Label>
-                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="68" VerticalAlignment="Center"/>
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Look:</Label>
+                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="78" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>
@@ -144,32 +146,48 @@
                 <TextBox x:Name="txtStatus" TextAlignment="Center" Margin="5, 0" Text="{Binding Status}" IsEnabled="False"/>
             </StackPanel>
             <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
+                <Grid>
+                    <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
+                                  MouseLeftButtonDown="Board_MouseLeftButtonDown"
+                                  MouseMove="Board_MouseMove"
+                                  MouseLeftButtonUp="Board_MouseLeftButtonUp">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                                        <Setter Property="Visibility" Value="Hidden"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top"  Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Rectangle Width="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
+                                           Height="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
+                                           Stroke="Gray"
+                                           StrokeThickness="0.5"
+                                           Margin="1"
+                                           Fill="{Binding ColourStr}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <microscope:MicroscopeView x:Name="microscope" Height="{Binding Height}" Width="{Binding Width}"
+                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"
                               MouseLeftButtonDown="Board_MouseLeftButtonDown"
                               MouseMove="Board_MouseMove"
-                              MouseLeftButtonUp="Board_MouseLeftButtonUp">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                            <Setter Property="Canvas.Top"  Value="{Binding Y}"/>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Rectangle Width="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
-                                       Height="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
-                                       Stroke="Gray"
-                                       StrokeThickness="0.5"
-                                       Margin="1"
-                                       Fill="{Binding ColourStr}"/>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                              MouseLeftButtonUp="Board_MouseLeftButtonUp"/>
+                </Grid>
             </Border>
         </Grid>
     </Border>

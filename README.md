@@ -45,8 +45,10 @@ Drawing:
  - Click a cell to switch it on or off, or hold the left mouse button and drag to draw.
  - Start dragging on a live cell to erase instead.
 
-Colours:
+Look:
  - Normal: every live cell is the same colour.
  - Techno: random colours.
  - Fire: cells are born yellow and darken to deep red as they age. When they die they leave an ember that fades away.
  - Ice: the same as Fire, from white to deep blue.
+ - Pond, Darkfield and Stained: see the cells as organisms under a microscope. A smaller grid is magnified to fill the lens.
+   The corners of the grid are hidden by the round lens, but the game carries on there.
