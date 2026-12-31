@@ -78,6 +78,18 @@ namespace ConwaysGameOfLife.Microscope
             return (Point)(cells * ViewModelCells.RatioOfCellToCanvas);
         }
 
+        /// <summary>
+        /// Convert a position on the square board to the same place relative to this element.
+        /// </summary>
+        public Point FromBoardPosition(Point position, int cellByCell)
+        {
+            Vector fromCentre = (Vector)position / ViewModelCells.RatioOfCellToCanvas - new Vector(cellByCell / 2.0, cellByCell / 2.0);
+            Vector pixels = fromCentre * MicroscopeRenderer.GetCellSize(cellByCell);
+            return new Point(
+                ActualWidth / 2 + pixels.X * ActualWidth / MicroscopeRenderer.Size,
+                ActualHeight / 2 + pixels.Y * ActualHeight / MicroscopeRenderer.Size);
+        }
+
         private Point ToPixel(Point position)
         {
             return new Point(position.X * MicroscopeRenderer.Size / ActualWidth, position.Y * MicroscopeRenderer.Size / ActualHeight);

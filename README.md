@@ -35,6 +35,11 @@ Starting patterns:
  - Max Generation set to 0 means the game runs with no limit.
  - To add a pattern, draw it in ConwaysGameOfLife/Patterns/PatternLibrary.cs.
 
+Spark:
+ - Press SPARK to strike the board with lightning. It scatters new cells, adding to any already there, and sets the game going.
+ - The lightning and thunder come with the microscope looks. The other looks just gain the new cells.
+   The idea comes from the Miller-Urey experiment of 1953, which used sparks to make some of the building blocks of life.
+
 Wrap Edges:
  - Tick it to join opposite edges of the grid, so a glider leaving one side reappears on the other.
 

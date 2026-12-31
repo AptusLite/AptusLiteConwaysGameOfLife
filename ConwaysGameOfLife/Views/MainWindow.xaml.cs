@@ -24,6 +24,9 @@ namespace ConwaysGameOfLife
         public MainWindow()
         {
             InitializeComponent();
+            ViewModelCells viewModel = (ViewModelCells)DataContext;
+            viewModel.SparkStruck += strikes =>
+                lightning.Strike(strikes.Select(s => microscope.FromBoardPosition(s, viewModel.CellByCell)).ToList());
         }
 
         private void Board_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

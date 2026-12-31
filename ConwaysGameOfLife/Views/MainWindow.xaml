@@ -78,6 +78,7 @@
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Vertical" Grid.Row="0" Margin="5,0">
                     <Label HorizontalAlignment="Center" Content="{Binding Speed}" ContentStringFormat="Speed: {0} / sec"/>
@@ -103,11 +104,13 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </StackPanel>
-                <Button Content="START" Grid.Row="1"  Margin="5" Command="{Binding StartCmd}"/>
-                <Button Content="STEP" Grid.Row="2"  Margin="5" Command="{Binding StepCmd}"/>
-                <Button Content="PAUSE" Grid.Row="3" Margin="5" Command="{Binding PauseCmd}"/>
-                <Button Content="STOP" Grid.Row="4" Margin="5" Command="{Binding StopCmd}"/>
-                <Button Content="CLEAR" Grid.Row="5" Margin="5" Command="{Binding ClearCmd}"/>
+                <Button Content="SPARK" Grid.Row="1" Margin="5" Command="{Binding SparkCmd}"
+                        ToolTip="Strike the board with lightning, to spark new life and set it going"/>
+                <Button Content="START" Grid.Row="2"  Margin="5" Command="{Binding StartCmd}"/>
+                <Button Content="STEP" Grid.Row="3"  Margin="5" Command="{Binding StepCmd}"/>
+                <Button Content="PAUSE" Grid.Row="4" Margin="5" Command="{Binding PauseCmd}"/>
+                <Button Content="STOP" Grid.Row="5" Margin="5" Command="{Binding StopCmd}"/>
+                <Button Content="CLEAR" Grid.Row="6" Margin="5" Command="{Binding ClearCmd}"/>
             </Grid>
             <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="7">
                 <Menu >
@@ -196,6 +199,8 @@
                               MouseLeftButtonDown="Board_MouseLeftButtonDown"
                               MouseMove="Board_MouseMove"
                               MouseLeftButtonUp="Board_MouseLeftButtonUp"/>
+                    <microscope:Lightning x:Name="lightning" Height="{Binding Height}" Width="{Binding Width}"
+                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
                 </Grid>
             </Border>
         </Grid>

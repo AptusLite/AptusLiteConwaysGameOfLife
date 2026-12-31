@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Media;
+using System.Threading.Tasks;
 
 namespace ConwaysGameOfLife.Sound
 {
@@ -24,6 +25,19 @@ namespace ConwaysGameOfLife.Sound
             GetPlayer(s_playing)?.Stop();
             GetPlayer(track)?.PlayLooping();
             s_playing = track;
+        }
+
+        /// <summary>
+        /// Play thunder once, on top of the track.
+        /// </summary>
+        public static void PlayThunder()
+        {
+            Task.Run(() => SoundEffect.Play(Thunder.CreateSamples()));
+        }
+
+        public static void StopEffects()
+        {
+            SoundEffect.StopAll();
         }
 
         private static SoundPlayer GetPlayer(Track track)

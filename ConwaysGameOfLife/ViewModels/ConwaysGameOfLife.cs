@@ -248,6 +248,11 @@ namespace ConwaysGameOfLife.ViewModels
             {
                 ApplyPendingWrapEdges();
                 LoadPendingPattern();
+                if (StrikePendingSpark())
+                {
+                    startFrameTime = FrameSleep(mClock.Elapsed); //Show where it struck, before the first generation.
+                    continue;
+                }
                 switch (State)
                 {
                     case STATE.START:
@@ -402,6 +407,112 @@ namespace ConwaysGameOfLife.ViewModels
                 Cells[i].Reset(liveCells.Contains(i));
             }
             GenerationNumber = PopulationCount = 0;
+        }
+
+        private static readonly TimeSpan SparkRecharge = TimeSpan.FromSeconds(0.5); //Also keeps flashes to a safe two per second.
+        private static readonly Random ran = new Random();
+        private volatile bool mSparkPending = false; //Asked for by the user, but has not yet struck.
+        private TimeSpan mLastSpark = -SparkRecharge;
+
+        /// <summary>
+        /// A spark has struck. Gives the places it hit, as positions on the board, starting with the largest.
+        /// </summary>
+        public event Action<IReadOnlyList<Point>> SparkStruck;
+
+        private ICommand _sparkCmd = null;
+        public ICommand SparkCmd
+        {
+            get
+            {
+                if (_sparkCmd == null)
+                {
+                    _sparkCmd = new RelayCommand(
+                        p => Spark(),
+                        p => ReturnTrue());
+                }
+                return _sparkCmd;
+            }
+        }
+
+        public void Spark()
+        {
+            if (mClock.Elapsed - mLastSpark >= SparkRecharge)
+            {
+                mLastSpark = mClock.Elapsed;
+                mSparkPending = true;
+                mWakeGameLoop.Set();
+            }
+        }
+
+        /// <summary>
+        /// Called by the game loop, so that the board is never changed part way through a generation.
+        /// </summary>
+        /// <returns>True if a spark struck</returns>
+        private bool StrikePendingSpark()
+        {
+            return mSparkPending && App.Current.Dispatcher.Invoke(() =>
+            {
+                if (State == STATE.CLEAR)
+                {
+                    return false; //Wait until the board has been cleared.
+                }
+
+                mSparkPending = false;
+                CreateLife();
+                State = STATE.START;
+                mWakeGameLoop.Reset(); //Changing State woke the game loop, but there is no hurry.
+                return true;
+            });
+        }
+
+        /// <summary>
+        /// Scatter live cells around a few places near the middle of the board, adding to any already there.
+        /// </summary>
+        private void CreateLife()
+        {
+            double radius = Math.Max(2, CellByCell * 0.15);
+            Point centre = new Point(CellByCell / 2.0, CellByCell / 2.0);
+            Point main = centre + GetRandomDirection() * CellByCell * 0.2 * ran.NextDouble();
+            List<Point> strikes = new List<Point> { main };
+            ScatterCells(main, radius);
+
+            int forks = ran.Next(2, 4);
+            for (int i = 0; i < forks; i++)
+            {
+                Point fork = main + GetRandomDirection() * CellByCell * (0.16 + 0.1 * ran.NextDouble());
+                strikes.Add(fork);
+                ScatterCells(fork, radius * 0.55);
+            }
+
+            PopulationCount = HowManyAreAlive();
+            Status = STATUS.RUNNING;
+            if (Sound && IsMicroscope)
+            {
+                SoundManager.PlayThunder();
+            }
+            SparkStruck?.Invoke(strikes.Select(s => new Point(s.X * RatioOfCellToCanvas, s.Y * RatioOfCellToCanvas)).ToList());
+        }
+
+        private static Vector GetRandomDirection()
+        {
+            double angle = ran.NextDouble() * 2 * Math.PI;
+            return new Vector(Math.Cos(angle), Math.Sin(angle));
+        }
+
+        /// <summary>
+        /// Bring cells to life at random, most of them close to where the spark hit.
+        /// </summary>
+        private void ScatterCells(Point strike, double radius)
+        {
+            for (int i = 0; i < Cells.Count; i++)
+            {
+                Point cellCentre = new Point(i % CellByCell + 0.5, i / CellByCell + 0.5);
+                double distance = (cellCentre - strike).Length / radius; //0 where it hit, 1 at the edge.
+                if (distance < 1 && ran.NextDouble() < 0.6 * (1 - distance / 2))
+                {
+                    Cells[i].MakeAlive();
+                }
+            }
         }
 
         private bool mGridSizeSliderEnabled = true;
@@ -921,6 +1032,10 @@ namespace ConwaysGameOfLife.ViewModels
                 {
                     m_sound = value;
                     UpdateSound();
+                    if (!m_sound)
+                    {
+                        SoundManager.StopEffects();
+                    }
                     NotifyPropertyChanged();
                 }
             }
