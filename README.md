@@ -15,11 +15,11 @@ See https://en.wikipedia.org/wiki/John_Horton_Conway also for more information a
 *** See https://www.youtube.com/watch?v=UCHKrGd1GOA&ab_channel=AptusLite  for video of Game being played.
 
 For Developers:
- - ConwaysGameOfLife proj contains the source code
- - AptusLiteConwaysGameOfLifeSetup proj contains the installation code
- 
- Other
-  - ConwaysGameOfLifeSetupIntalltionFiles contains the Windows Installer file to install the program to your PC.
+ - The ConwaysGameOfLife folder contains the source code.
+
+Installer:
+ - ConwaysGameOfLifeSetupIntalltionFiles.zip installs the original 2021 version on a Windows PC.
+   It does not include any of the newer features described below. A replacement is planned.
 
 Build and run in VS Code (Windows only):
  1. Install the .NET 10 SDK (https://dotnet.microsoft.com/download/dotnet/10.0) and Microsoft's C# extension for VS Code.
@@ -28,8 +28,6 @@ Build and run in VS Code (Windows only):
 
  Or, from a terminal in this folder:
 	dotnet run --project ConwaysGameOfLife/ConwaysGameOfLife.csproj
-
- Note: ConwaysGameOfLife.slnx contains just the game. ConwaysGameOfLife/ConwaysGameOfLife.sln also contains the installer project, which needs the full Visual Studio.
 
 Starting patterns:
  - Choose one from the Pattern list, then press START. Choosing a pattern replaces whatever is on the board.
