@@ -103,6 +103,8 @@ namespace ConwaysGameOfLife.Microscope
                     return MicroscopeLook.Darkfield;
                 case ColourMode.Stained:
                     return MicroscopeLook.Stained;
+                case ColourMode.Vent:
+                    return MicroscopeLook.Vent;
                 default:
                     return MicroscopeLook.Pond;
             }

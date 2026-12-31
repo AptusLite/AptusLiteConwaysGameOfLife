@@ -24,6 +24,7 @@ namespace ConwaysGameOfLife.Microscope
     {
         public Color Centre { get; private set; }       //Background in the middle of the lens
         public Color Edge { get; private set; }         //Background at the rim of the lens
+        public Color FromBelow { get; private set; }    //Light added at the bottom of the lens. Black is none
         public Color Body { get; private set; }
         public Color Membrane { get; private set; }
         public Color Nucleus { get; private set; }
@@ -67,6 +68,20 @@ namespace ConwaysGameOfLife.Microscope
             BodyOpacity = 0.6f,
             Shine = 0.55f,
             GridLines = -13
+        };
+
+        public static readonly MicroscopeLook Vent = new MicroscopeLook
+        {
+            Centre = Color.FromRgb(34, 16, 20),
+            Edge = Color.FromRgb(10, 5, 10),
+            FromBelow = Color.FromRgb(122, 42, 6),
+            Body = Color.FromRgb(236, 84, 58),
+            Membrane = Color.FromRgb(255, 212, 150),
+            Nucleus = Color.FromRgb(255, 246, 205),
+            BodyOpacity = 0.5f,
+            Shine = 0.35f,
+            GridLines = 12,
+            Glows = true
         };
     }
 }

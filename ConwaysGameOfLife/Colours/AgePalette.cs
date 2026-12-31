@@ -19,7 +19,7 @@ using System.Windows.Media;
 
 namespace ConwaysGameOfLife.Colours
 {
-    public enum ColourMode { Normal, Techno, Fire, Ice, Pond, Darkfield, Stained };
+    public enum ColourMode { Normal, Techno, Fire, Ice, Pond, Darkfield, Stained, Vent };
 
     /// <summary>
     /// Colours a cell by its age: bright when born, darkening as it lives, then an ember that fades away once it dies.

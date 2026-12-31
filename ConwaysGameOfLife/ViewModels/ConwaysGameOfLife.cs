@@ -847,6 +847,8 @@ namespace ConwaysGameOfLife.ViewModels
                     Cells.ToList().ForEach(c => c.RefreshColour());
                     NotifyPropertyChanged("SelectedColourMode");
                     NotifyPropertyChanged("IsMicroscope");
+                    NotifyPropertyChanged("IsSunlit");
+                    NotifyPropertyChanged("IsVent");
                     UpdateSound();
                 }
             }
@@ -856,7 +858,29 @@ namespace ConwaysGameOfLife.ViewModels
         {
             get
             {
+                return IsSunlit || IsVent;
+            }
+        }
+
+        /// <summary>
+        /// Is the microscope surrounded by sunlit water?
+        /// </summary>
+        public bool IsSunlit
+        {
+            get
+            {
                 return mColourMode == ColourMode.Pond || mColourMode == ColourMode.Darkfield || mColourMode == ColourMode.Stained;
+            }
+        }
+
+        /// <summary>
+        /// Is the microscope surrounded by a hydrothermal vent?
+        /// </summary>
+        public bool IsVent
+        {
+            get
+            {
+                return mColourMode == ColourMode.Vent;
             }
         }
 

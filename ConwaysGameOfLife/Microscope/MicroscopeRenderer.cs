@@ -278,6 +278,7 @@ namespace ConwaysGameOfLife.Microscope
                 bool isInLens = distance < LensRadius && x > 0 && y > 0 && x < Size - 1 && y < Size - 1;
 
                 mBackground[i] = Vector3.Lerp(ToVector(mLook.Centre), ToVector(mLook.Edge), MathF.Pow(Math.Min(1, distance / LensRadius), 3));
+                mBackground[i] += ToVector(mLook.FromBelow) * MathF.Pow(Math.Clamp((distanceY / LensRadius + 0.3f) / 1.3f, 0, 1), 2);
                 if (IsOnGridLine(distanceX, distanceY))
                 {
                     mBackground[i] += new Vector3(mLook.GridLines);

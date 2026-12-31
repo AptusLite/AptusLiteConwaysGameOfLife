@@ -69,7 +69,9 @@
                 <RowDefinition Height="15*"/>
             </Grid.RowDefinitions>
             <microscope:UnderwaterBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
-                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
+                              Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}"/>
+            <microscope:VentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}"/>
             <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
