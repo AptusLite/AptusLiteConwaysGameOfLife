@@ -157,19 +157,6 @@ namespace ConwaysGameOfLife.ViewModels
             }
         }
 
-        /// <summary>
-        /// Determine if Cell cell is a neighbour of this cell.
-        /// </summary>
-        /// <param name="cell"></param>
-        /// <returns>true if neighbour, false otherwise</returns>
-        public bool IsNeighbour(Cell cell)
-        {
-            //If distance is < 2, it is a neighbour
-            double val = Math.Sqrt(Math.Abs( Math.Pow(Convert.ToInt32(this.X / ViewModelCells.RatioOfCellToCanvas - cell.X / ViewModelCells.RatioOfCellToCanvas), 2) 
-                + Math.Pow(Convert.ToInt32(this.Y / ViewModelCells.RatioOfCellToCanvas - cell.Y / ViewModelCells.RatioOfCellToCanvas), 2)));
-            return val < 2 ? true : false;
-        }
-
         private void NotifyPropertyChanged([CallerMemberName] String propertyName = "")
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
@@ -209,6 +196,7 @@ namespace ConwaysGameOfLife.ViewModels
             while (true)
             {
                 startFrameTime = DateTime.Now;              //Time at start of this frame
+                ApplyPendingWrapEdges();
                 LoadPendingPattern();
                 switch (State)
                 {
@@ -266,13 +254,12 @@ namespace ConwaysGameOfLife.ViewModels
                 }
             }
 
-            Cells.ToList().ForEach(c => CalculateNeighbours(c));
+            CalculateNeighbours();
         }
 
         private void ClearGameOfLifeBoard()
         {
             Cells.Clear();
-            CellToNeighboursMapping.Clear();
             GenerationNumber = PopulationCount = 0;
         }
 
@@ -382,14 +369,81 @@ namespace ConwaysGameOfLife.ViewModels
             }
         }
 
+        private volatile bool mWrapEdgesPending = false; //Changed by the user, but the neighbours are not yet recalculated.
+        private bool mWrapEdges = false;
+        /// <summary>
+        /// If true, opposite edges of the board are joined, so a cell on one edge has neighbours on the other.
+        /// </summary>
+        public bool WrapEdges
+        {
+            get
+            {
+                return mWrapEdges;
+            }
+            set
+            {
+                if (mWrapEdges != value)
+                {
+                    mWrapEdges = value;
+                    mWrapEdgesPending = true;
+                    NotifyPropertyChanged("WrapEdges");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Called by the game loop, so that neighbours never change part way through a generation.
+        /// </summary>
+        private void ApplyPendingWrapEdges()
+        {
+            if (mWrapEdgesPending)
+            {
+                mWrapEdgesPending = false;
+                App.Current.Dispatcher.Invoke(() => CalculateNeighbours());
+            }
+        }
+
         /// <summary>
         /// Populate Dictionary of key 'cell', and value 'List<Cell>' which are the key cell's neighbours.
+        /// Relies on Cells being in order, row by row.
         /// </summary>
-        private void CalculateNeighbours(Cell cell)
+        private void CalculateNeighbours()
+        {
+            CellToNeighboursMapping.Clear();
+            for (int y = 0; y < CellByCell; y++)
+            {
+                for (int x = 0; x < CellByCell; x++)
+                {
+                    CellToNeighboursMapping.Add(Cells[y * CellByCell + x], GetNeighbours(x, y));
+                }
+            }
+        }
+
+        private List<Cell> GetNeighbours(int x, int y)
         {
             List<Cell> neighbours = new List<Cell>();
-            neighbours.AddRange(Cells.Where(c => c != cell && cell.IsNeighbour(c)));
-            CellToNeighboursMapping.Add(cell, neighbours);
+            for (int neighbourY = y - 1; neighbourY <= y + 1; neighbourY++)
+            {
+                for (int neighbourX = x - 1; neighbourX <= x + 1; neighbourX++)
+                {
+                    bool isSameCell = neighbourX == x && neighbourY == y;
+                    if (!isSameCell && (WrapEdges || (IsOnBoard(neighbourX) && IsOnBoard(neighbourY))))
+                    {
+                        neighbours.Add(Cells[Wrap(neighbourY) * CellByCell + Wrap(neighbourX)]);
+                    }
+                }
+            }
+            return neighbours;
+        }
+
+        private static bool IsOnBoard(int position)
+        {
+            return position >= 0 && position < mCellByCell;
+        }
+
+        private static int Wrap(int position)
+        {
+            return (position + mCellByCell) % mCellByCell;
         }
 
         /// <summary>

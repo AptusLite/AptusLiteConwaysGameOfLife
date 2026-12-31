@@ -56,9 +56,10 @@
                 <RowDefinition Height="2*"/>
                 <RowDefinition Height="1*"/>
                 <RowDefinition Height="1*"/>
-                <RowDefinition Height="16*"/>
+                <RowDefinition Height="1*"/>
+                <RowDefinition Height="15*"/>
             </Grid.RowDefinitions>
-            <Grid  Grid.Column="0" Grid.Row="4" Margin="5" Grid.ColumnSpan="2">
+            <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -110,6 +111,11 @@
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>
                 <CheckBox IsChecked="{Binding Sound}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right"
+                        ToolTip="Join opposite edges, so patterns leaving one side reappear on the other">
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Wrap Edges:</Label>
+                <CheckBox IsChecked="{Binding WrapEdges}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Margin="0,0,0,5" >
                 <Label HorizontalAlignment="Center">Grid Size:</Label>
                 <Slider Value="{Binding CellByCell}" TickFrequency="5" IsSnapToTickEnabled="True" Minimum="5" Maximum="45" IsEnabled="{Binding GridSizeSliderEnabled}" />
@@ -134,7 +140,7 @@
                 <Label HorizontalAlignment="Center">Status:</Label>
                 <TextBox x:Name="txtStatus" TextAlignment="Center" Margin="5, 0" Text="{Binding Status}" IsEnabled="False"/>
             </StackPanel>
-            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="3" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <ItemsControl ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}" >
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>

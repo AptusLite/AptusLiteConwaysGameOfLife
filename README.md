@@ -36,3 +36,6 @@ Starting patterns:
  - CLEAR empties the board and the selection, so the same pattern can be chosen again.
  - Max Generation set to 0 means the game runs with no limit.
  - To add a pattern, draw it in ConwaysGameOfLife/Patterns/PatternLibrary.cs.
+
+Wrap Edges:
+ - Tick it to join opposite edges of the grid, so a glider leaving one side reappears on the other.
