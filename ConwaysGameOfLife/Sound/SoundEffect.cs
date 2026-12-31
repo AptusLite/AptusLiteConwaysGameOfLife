@@ -33,7 +33,7 @@ namespace ConwaysGameOfLife.Sound
         private const int BufferLength = 1024;      //Samples for each speaker, lasting about 23 milliseconds.
         private const int BufferCount = 4;          //One plays while the others wait, so there are no gaps.
         private const int QuietBuffers = 40;        //Stop after about a second with nothing to play.
-        private const int MostVoices = 64;
+        private const int MostVoices = 96;
         private const int DefaultDevice = -1;
         private const int SignalWhenDone = 0x50000; //Ask Windows to set an event each time a buffer has been played.
         private const int Done = 1;                 //Set in Flags by Windows, once a buffer has been played.
@@ -50,6 +50,7 @@ namespace ConwaysGameOfLife.Sound
         }
 
         private static readonly List<Voice> s_voices = new List<Voice>(); //Also the lock for everything below.
+        private static long s_mixed = 0;    //Samples for each speaker, since the game opened.
         private static bool s_isRunning = false;
         private static bool s_isStopping = false;
 
@@ -90,6 +91,32 @@ namespace ConwaysGameOfLife.Sound
         private static extern int waveOutUnprepareHeader(IntPtr device, IntPtr header, int size);
         [DllImport("winmm.dll")]
         private static extern int waveOutClose(IntPtr device);
+
+        /// <summary>
+        /// Seconds of sound mixed so far. It only moves on while something is playing.
+        /// For a steady rhythm, use this instead of a clock, as sounds are mixed in blocks and not at an even pace.
+        /// </summary>
+        public static double Time
+        {
+            get
+            {
+                lock (s_voices)
+                {
+                    return (double)s_mixed / SampleRate;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Play a sound once, starting at exactly this Time.
+        /// </summary>
+        public static void PlayAt(double time, double[] samples, double volume, double position)
+        {
+            lock (s_voices)
+            {
+                Play(samples, volume, position, Math.Max(0, time - Time));
+            }
+        }
 
         /// <summary>
         /// Play a sound once. Returns straight away.
@@ -239,6 +266,7 @@ namespace ConwaysGameOfLife.Sound
             lock (s_voices)
             {
                 isAnything = s_voices.Count > 0;
+                s_mixed += BufferLength;
                 foreach (Voice voice in s_voices)
                 {
                     for (int i = Math.Max(0, -voice.Position); i < BufferLength && voice.Position + i < voice.Samples.Length; i++)

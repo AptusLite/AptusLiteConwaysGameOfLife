@@ -1137,6 +1137,7 @@ namespace ConwaysGameOfLife.ViewModels
 
             Cells.ToList().ForEach(c => c.NextGeneration());
             PlayLifeSounds();
+            PlayMusic();
             UpdateStateAndStatus(isStable, ++GenerationNumber);
             if (mWasFoodEaten && Food.Total == 0)
             {
@@ -1149,13 +1150,29 @@ namespace ConwaysGameOfLife.ViewModels
         /// </summary>
         private void PlayLifeSounds()
         {
-            if (Sound && IsMicroscope)
+            if (Sound && IsMicroscope && !Music)
             {
                 double boardWidth = CellByCell * RatioOfCellToCanvas;
                 List<Cell> changed = Cells.Where(c => c.GenerationsSinceChange == 0).ToList();
                 LifeSounds.Play(
                     changed.Where(c => c.Alive).Select(c => c.X / boardWidth).ToList(),
                     changed.Where(c => !c.Alive).Select(c => c.X / boardWidth).ToList(),
+                    Speed);
+            }
+        }
+
+        /// <summary>
+        /// Let each birth in this generation play a note.
+        /// </summary>
+        private void PlayMusic()
+        {
+            if (Music)
+            {
+                double boardWidth = CellByCell * RatioOfCellToCanvas;
+                double middle = RatioOfCellToCanvas / 2.0;
+                LifeMusic.Play(
+                    Cells.Where(c => c.Alive && c.GenerationsSinceChange == 0).Select(c => new Point((c.X + middle) / boardWidth, (c.Y + middle) / boardWidth)).ToList(),
+                    GenerationNumber,
                     Speed);
             }
         }
@@ -1224,7 +1241,7 @@ namespace ConwaysGameOfLife.ViewModels
                 {
                     m_sound = value;
                     UpdateSound();
-                    if (!m_sound)
+                    if (!m_sound && !Music)
                     {
                         SoundManager.StopEffects();
                     }
@@ -1233,10 +1250,32 @@ namespace ConwaysGameOfLife.ViewModels
             }
         }
 
+        private bool mMusic = false;
+        /// <summary>
+        /// Should births play notes? This takes the place of the other sounds, apart from thunder.
+        /// </summary>
+        public bool Music
+        {
+            get
+            {
+                return mMusic;
+            }
+            set
+            {
+                if (mMusic != value)
+                {
+                    mMusic = value;
+                    UpdateSound();
+                    SoundManager.StopEffects();
+                    NotifyPropertyChanged();
+                }
+            }
+        }
+
         private readonly object mSoundLock = new object();
 
         /// <summary>
-        /// Play the sound that goes with the look, or none if Sound is not ticked.
+        /// Play the sound that goes with the look, or none if Sound is not ticked or there is music.
         /// </summary>
         private void UpdateSound()
         {
@@ -1245,7 +1284,7 @@ namespace ConwaysGameOfLife.ViewModels
                 lock (mSoundLock) //One at a time, each using the latest choices, so quick changes always end up right.
                 {
                     Track track = IsMicroscope ? Track.PrimordialSoup : Track.Theme;
-                    SoundManager.Play(Sound ? track : Track.None);
+                    SoundManager.Play(Sound && !Music ? track : Track.None);
                 }
             });
         }

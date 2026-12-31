@@ -59,9 +59,15 @@ Drawing:
  - Start dragging on a live cell to erase instead.
 
 Sound:
- - Tick it for music, or for a bubbling primordial soup with the microscope looks.
+ - Tick it for the theme tune, or for a bubbling primordial soup with the microscope looks.
    The soup is created by ConwaysGameOfLife/Sound/PrimordialSoup.cs, not recorded.
  - With the microscope looks you can also hear the game: births make small bubbles, and deaths make low plops.
+
+Music:
+ - Tick it to hear the board as a music box, in any look. Each birth plays a note: higher on the board is a higher note, and left and right are heard on the left and right.
+ - Each generation is a beat, so Speed sets the tempo. About 5 to 8 a second is a good place to start. Above 8, some generations are not played.
+ - Nothing is born in a still life, so it is silent.
+ - The number of notes, the lowest note and the scale can be changed at the top of ConwaysGameOfLife/Sound/LifeMusic.cs.
 
 Lab Notebook:
  - Names what it recognises in the dish, such as Gliders and Blocks, and keeps a diary of what happens.

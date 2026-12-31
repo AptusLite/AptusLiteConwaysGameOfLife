@@ -171,7 +171,9 @@
                 </ComboBox>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>
+                <Label VerticalAlignment="Center" Padding="5,5,2,5" ToolTip="Hear the board as a music box. Each birth plays a note">Music:</Label>
+                <CheckBox IsChecked="{Binding Music}" VerticalAlignment="Center" ToolTip="Hear the board as a music box. Each birth plays a note"/>
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center" Padding="3,5,5,5">Sound:</Label>
                 <CheckBox IsChecked="{Binding Sound}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right"
