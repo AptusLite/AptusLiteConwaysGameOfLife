@@ -14,6 +14,7 @@
 //   You should have received a copy of the GNU General Public License
 //   along with this program. If not, see<https://www.gnu.org/licenses/>.
 using System;
+using System.Linq;
 using System.Windows;
 
 namespace ConwaysGameOfLife.Feeding
@@ -37,7 +38,7 @@ namespace ConwaysGameOfLife.Feeding
         private int mTotal = 0;
 
         /// <summary>
-        /// Food has been dropped into the dish.
+        /// Food has been dropped into the dish, or put back as it was.
         /// </summary>
         public event Action Dropped;
 
@@ -63,6 +64,20 @@ namespace ConwaysGameOfLife.Feeding
                 mHelpings = new int[cellByCell * cellByCell];
                 mTotal = 0;
             }
+        }
+
+        /// <summary>
+        /// Put back the food that was here before.
+        /// </summary>
+        /// <param name="helpings">From GetHelpings, for a board of the same size</param>
+        public void Restore(int[] helpings)
+        {
+            lock (mLock)
+            {
+                mHelpings = (int[])helpings.Clone();
+                mTotal = helpings.Sum();
+            }
+            Dropped?.Invoke();
         }
 
         /// <summary>

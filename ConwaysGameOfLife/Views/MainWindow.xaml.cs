@@ -12,6 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using ConwaysGameOfLife.Core;
 using ConwaysGameOfLife.ViewModels;
 
 namespace ConwaysGameOfLife
@@ -41,6 +42,11 @@ namespace ConwaysGameOfLife
                     Width += viewModel.IsCoreOpen ? CoreWidth : -CoreWidth;
                 }
             };
+        }
+
+        private void Core_LayerChosen(Core.Layer layer)
+        {
+            ((ViewModelCells)DataContext).TravelTo(layer);
         }
 
         private void Board_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)

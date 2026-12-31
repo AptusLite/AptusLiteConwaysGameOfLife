@@ -154,8 +154,8 @@
             <Grid Grid.Column="7" Grid.RowSpan="6" Width="113" ClipToBounds="True"
                   Visibility="{Binding IsCoreOpen, Converter={StaticResource VisibleIfTrue}}">
                 <Rectangle Style="{StaticResource SidePanel}"/>
-                <Label Margin="4,20,0,0" VerticalAlignment="Top" ToolTip="The history of the dish. Each generation settles as a layer, squashed flat, with the newest on top">Core Sample:</Label>
-                <core:CoreView Sample="{Binding Core}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,45,0,0">
+                <Label Margin="4,20,0,0" VerticalAlignment="Top" ToolTip="The history of the dish. Each generation settles as a layer, squashed flat, with the newest on top.&#x0a;Click a layer to go back to it, or drag up and down to run through them.&#x0a;The mouse wheel goes one generation at a time.">Core Sample:</Label>
+                <core:CoreView Sample="{Binding Core}" LayerChosen="Core_LayerChosen" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,45,0,0">
                     <core:CoreView.Style>
                         <Style TargetType="core:CoreView">
                             <Style.Triggers>

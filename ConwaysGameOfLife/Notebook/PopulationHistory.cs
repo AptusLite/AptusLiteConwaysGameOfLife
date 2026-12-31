@@ -72,6 +72,24 @@ namespace ConwaysGameOfLife.Notebook
         }
 
         /// <summary>
+        /// Forget everything after a generation.
+        /// </summary>
+        /// <param name="keepMarks">If so, later marks are just hidden until that generation comes round again</param>
+        public void GoBackTo(int generation, bool keepMarks)
+        {
+            int points = generation / mGenerationsEach + 1;
+            if (mPopulations.Count > points)
+            {
+                mPopulations.RemoveRange(points, mPopulations.Count - points);
+            }
+            if (!keepMarks)
+            {
+                mMarks.RemoveAll(m => m.Generation > generation);
+            }
+            mLastGeneration = generation;
+        }
+
+        /// <summary>
         /// Join the points in pairs, keeping the higher so that no peak is lost.
         /// </summary>
         private void HalveDetail()
@@ -93,7 +111,7 @@ namespace ConwaysGameOfLife.Notebook
 
         public Graph GetGraph()
         {
-            return new Graph(mPopulations.ToList(), mGenerationsEach, mLastGeneration, mMarks.ToList());
+            return new Graph(mPopulations.ToList(), mGenerationsEach, mLastGeneration, mMarks.Where(m => m.Generation <= mLastGeneration).ToList());
         }
     }
 }

@@ -72,6 +72,8 @@ Music:
 Core Sample:
  - A tube of sediment beside the dish. Each generation settles on top as a thin layer, showing which columns of the board had life in them.
  - Still lifes leave stripes, Blinkers leave a pulse, and Gliders leave a slanting line. Lightning leaves a band of ash.
+ - Click a layer to put the dish back to that generation. Drag to run through them, or use the mouse wheel to go one at a time.
+ - START carries on from there. The later layers stay, faintly, until something turns out differently: draw, feed or spark to begin a new history.
  - New layers glow until they have been buried for a while. The tube holds the last 312 generations.
  - Show or hide it from the Menu.
 

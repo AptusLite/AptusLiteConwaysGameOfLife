@@ -204,6 +204,16 @@ namespace ConwaysGameOfLife.ViewModels
             RefreshColour();
         }
 
+        /// <summary>
+        /// Set the cell back to how it was.
+        /// </summary>
+        public void Restore(bool alive, int generationsSinceChange)
+        {
+            _mAlive = TempStateDuringNextStepCalculation = alive;
+            mGenerationsSinceChange = generationsSinceChange;
+            RefreshColour();
+        }
+
         public void RefreshColour()
         {
             NotifyPropertyChanged("ColourStr");
@@ -251,6 +261,7 @@ namespace ConwaysGameOfLife.ViewModels
             {
                 ApplyPendingWrapEdges();
                 LoadPendingPattern();
+                LoadPendingLayer();
                 if (StrikePendingSpark())
                 {
                     startFrameTime = FrameSleep(mClock.Elapsed); //Show where it struck, before the first generation.
@@ -379,6 +390,49 @@ namespace ConwaysGameOfLife.ViewModels
         /// </summary>
         public CoreSample Core { get; } = new CoreSample();
 
+        private Layer mPendingLayer = null; //Chosen by the user, but not yet on the board.
+
+        /// <summary>
+        /// Put the dish back to how it was when this layer settled, and pause. Pressing START carries on from there.
+        /// </summary>
+        public void TravelTo(Layer layer)
+        {
+            Interlocked.Exchange(ref mPendingLayer, layer);
+            mWakeGameLoop.Set();
+        }
+
+        /// <summary>
+        /// Called by the game loop, so that the board is never changed part way through a generation.
+        /// </summary>
+        private void LoadPendingLayer()
+        {
+            Layer layer = Interlocked.Exchange(ref mPendingLayer, null);
+            if (layer != null)
+            {
+                App.Current.Dispatcher.Invoke(() => PlaceLayer(layer));
+            }
+        }
+
+        private void PlaceLayer(Layer layer)
+        {
+            if (State == STATE.CLEAR || !Core.GoTo(layer))
+            {
+                return; //It has gone, or is about to.
+            }
+
+            for (int i = 0; i < Cells.Count; i++)
+            {
+                Cells[i].Restore(layer.Cells[i], layer.Ages[i]);
+            }
+            Food.Restore(layer.Food);
+            mWasFoodEaten = false;
+            GenerationNumber = layer.Generation;
+            PopulationCount = HowManyAreAlive();
+            Status = PopulationCount == 0 ? STATUS.EXTINCT : STATUS.RUNNING;
+            State = STATE.PAUSE;
+            mNotes.Travel(layer.Generation, Core.GetLayers(out int current).Take(current + 1).Select(l => (l.Generation, l.Cells.Count(c => c))));
+        }
+
         private bool mIsCoreOpen = true;
         public bool IsCoreOpen
         {
@@ -420,7 +474,11 @@ namespace ConwaysGameOfLife.ViewModels
         private void ObserveBoard()
         {
             bool[] cells = Cells.Select(c => c.Alive).ToArray();
-            Core.Observe(cells, CellByCell, GenerationNumber);
+            int[] ages = Cells.Select(c => c.GenerationsSinceChange).ToArray();
+            if (Core.Observe(cells, ages, Food.GetHelpings(), CellByCell, GenerationNumber))
+            {
+                mNotes.StartNewHistory(GenerationNumber);
+            }
             mNotes.Observe(cells, CellByCell, WrapEdges, GenerationNumber, mWasFoodEaten);
         }
 

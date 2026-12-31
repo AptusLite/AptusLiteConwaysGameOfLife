@@ -39,6 +39,7 @@ namespace ConwaysGameOfLife.Notebook
         private const int QuickRepeat = 3;          //Generations. In a slower repeat, shapes can still come and go.
         private const int LongestRepeat = 64;       //Generations.
         private const int MostObservations = 40;
+        private const string Travelled = "Travelled to here";
         private static readonly int[] Milestones = { 2, 5, 10, 20 };
 
         /// <summary>
@@ -120,6 +121,44 @@ namespace ConwaysGameOfLife.Notebook
             {
                 Add(text);
                 mPopulations.AddMark(mGeneration, mark);
+            }
+        }
+
+        /// <summary>
+        /// The dish has been put back, or forward, to how it was at another generation. Nothing already written is lost.
+        /// </summary>
+        /// <param name="populations">Generations up to that one, with how many cells were alive in each</param>
+        public void Travel(int generation, IEnumerable<(int Generation, int Population)> populations)
+        {
+            lock (mLock)
+            {
+                mGeneration = generation;
+                mIsRepeating = false;
+                mSubjects.Clear();
+                mHistory.Clear();
+                mPopulations.GoBackTo(generation, true);
+                foreach (var (each, population) in populations)
+                {
+                    mPopulations.Add(each, population);
+                }
+
+                if (mObservations.LastOrDefault()?.Text == Travelled)
+                {
+                    mObservations.RemoveAt(mObservations.Count - 1); //One line is enough for a whole journey.
+                }
+                Add(Travelled);
+            }
+        }
+
+        /// <summary>
+        /// After travelling back, the dish has turned out differently from last time.
+        /// </summary>
+        public void StartNewHistory(int generation)
+        {
+            lock (mLock)
+            {
+                mPopulations.GoBackTo(generation, false);
+                Add("A new history begins", generation);
             }
         }
 

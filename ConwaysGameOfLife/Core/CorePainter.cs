@@ -25,6 +25,7 @@ namespace ConwaysGameOfLife.Core
     /// <summary>
     /// Paints a core sample in a glass tube. Life leaves pale fossils in the mud, which glow until they have been buried for a while.
     /// Each layer is only painted when it settles. After that it just cools, and moves down once the tube is full.
+    /// If the user has gone back, the layers that came later are faint.
     /// </summary>
     public class CorePainter
     {
@@ -37,6 +38,8 @@ namespace ConwaysGameOfLife.Core
         private const float CoolingTime = 22;           //Generations
         private const int HotLayers = 70;               //Any deeper are cold.
         private const int AshLayers = 3;                //Left by lightning.
+        private const float Faintness = 0.72f;          //Of layers later than the one in the dish. 1 would hide them.
+        private const float Faint = -1;                 //Used in place of the heat of a layer.
 
         private static readonly Vector3 PaleMud = new Vector3(0.115f, 0.072f, 0.050f);
         private static readonly Vector3 DarkMud = new Vector3(0.030f, 0.024f, 0.026f);
@@ -44,6 +47,7 @@ namespace ConwaysGameOfLife.Core
         private static readonly Vector3 Ember = new Vector3(1.05f, 0.27f, 0.055f);
         private static readonly Vector3 Ash = new Vector3(0.55f, 0.53f, 0.50f);
         private static readonly Vector3 Glass = new Vector3(0.75f, 0.9f, 1);
+        private static readonly Vector3 Water = new Vector3(0.006f, 0.010f, 0.016f);
         private static readonly int[] sWaterRow = CreateWaterRow();
 
         /// <summary>
@@ -54,15 +58,16 @@ namespace ConwaysGameOfLife.Core
             public readonly Vector3[] Cold = new Vector3[LayerSize];
             public readonly Vector3[] Heat = new Vector3[LayerSize];
             public readonly int[] Pixels = new int[LayerSize];
-            public bool IsFinished = false;             //Pixels are as cold as they will get.
+            public float? HeatShown = null;             //In Pixels at the moment.
         }
 
         private Dictionary<Layer, PaintedLayer> mPainted = new Dictionary<Layer, PaintedLayer>();
         private IReadOnlyList<Layer> mLayers = Array.Empty<Layer>();
         private readonly int[] mPixels = new int[Width * Height];
 
+        /// <param name="current">Which layer is in the dish now</param>
         /// <returns>Pixels in Pbgra32 format, row by row. They change when this is next called</returns>
-        public int[] Paint(IReadOnlyList<Layer> layers)
+        public int[] Paint(IReadOnlyList<Layer> layers, int current)
         {
             HashSet<Layer> old = mLayers.ToHashSet();
             Dictionary<Layer, PaintedLayer> painted = new Dictionary<Layer, PaintedLayer>();
@@ -84,7 +89,7 @@ namespace ConwaysGameOfLife.Core
             Parallel.For(0, layers.Count, i =>
             {
                 PaintedLayer layer = painted[layers[i]];
-                Cool(layer, layers[^1].Generation - layers[i].Generation, layers[i].Generation);
+                Light(layer, i > current ? Faint : GetHeat(layers[current].Generation - layers[i].Generation), layers[i].Generation);
                 Array.Copy(layer.Pixels, 0, mPixels, (Height - (i + 1) * LayerHeight) * Width, LayerSize);
             });
             for (int y = 0; y < Height - layers.Count * LayerHeight; y++)
@@ -94,21 +99,30 @@ namespace ConwaysGameOfLife.Core
             return mPixels;
         }
 
-        /// <param name="age">Generations since it settled</param>
-        private static void Cool(PaintedLayer layer, int age, int generation)
+        /// <param name="age">Generations since the layer settled</param>
+        /// <returns>1 if it is new, down to 0 when it is cold</returns>
+        private static float GetHeat(int age)
         {
-            if (layer.IsFinished)
+            float coldest = MathF.Exp(-HotLayers / CoolingTime);
+            return Math.Max(0, (MathF.Exp(-age / CoolingTime) - coldest) / (1 - coldest));
+        }
+
+        /// <param name="heat">From 0 to 1, or Faint</param>
+        private static void Light(PaintedLayer layer, float heat, int generation)
+        {
+            if (layer.HeatShown == heat)
             {
                 return;
             }
 
-            float coldest = MathF.Exp(-HotLayers / CoolingTime);
-            float heat = Math.Max(0, (MathF.Exp(-age / CoolingTime) - coldest) / (1 - coldest));
             for (int i = 0; i < LayerSize; i++)
             {
-                layer.Pixels[i] = Camera.ToPixel(layer.Cold[i] + layer.Heat[i] * heat, Camera.GetGrain(i, generation));
+                Vector3 light = heat == Faint
+                    ? Vector3.Lerp(layer.Cold[i], Water, Faintness)
+                    : layer.Cold[i] + layer.Heat[i] * heat;
+                layer.Pixels[i] = Camera.ToPixel(light, Camera.GetGrain(i, generation));
             }
-            layer.IsFinished = heat == 0;
+            layer.HeatShown = heat;
         }
 
         private void PaintLayer(int index, PaintedLayer painted)
@@ -201,7 +215,7 @@ namespace ConwaysGameOfLife.Core
         private static int[] CreateWaterRow()
         {
             return Enumerable.Range(0, Width)
-                .Select(x => Camera.ToPixel(new Vector3(0.006f, 0.010f, 0.016f) + Glass * GetShine((x + 0.5f) / Width * 2 - 1), 0))
+                .Select(x => Camera.ToPixel(Water + Glass * GetShine((x + 0.5f) / Width * 2 - 1), 0))
                 .ToArray();
         }
     }

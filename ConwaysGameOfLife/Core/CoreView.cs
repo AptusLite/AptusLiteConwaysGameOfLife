@@ -19,6 +19,7 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -26,6 +27,7 @@ namespace ConwaysGameOfLife.Core
 {
     /// <summary>
     /// Shows the core sample in its tube, with generation numbers down the side.
+    /// Click a layer to choose it, drag to run through them, or turn the mouse wheel to go one at a time.
     /// </summary>
     public class CoreView : FrameworkElement
     {
@@ -60,13 +62,24 @@ namespace ConwaysGameOfLife.Core
             set { SetValue(ForegroundProperty, value); }
         }
 
+        /// <summary>
+        /// The user would like to go back, or forward, to this layer.
+        /// </summary>
+        public event Action<Layer> LayerChosen;
+
         private static readonly Brush sMetal = CreateMetal();
         private static readonly Pen sGlassEdge = CreatePen(Color.FromArgb(110, 170, 200, 220));
         private static readonly Pen sMetalEdge = CreatePen(Color.FromArgb(200, 0, 0, 0));
+        private static readonly Pen sPointedLine = CreatePen(Colors.White);
+        private static readonly Pen sCurrentLine = CreatePen(Color.FromRgb(255, 190, 90));
+        private static readonly Brush sLabel = CreatePen(Color.FromRgb(16, 20, 28)).Brush;
 
         private readonly CorePainter mPainter = new CorePainter();
         private readonly WriteableBitmap mBitmap = new WriteableBitmap(CorePainter.Width, CorePainter.Height, 96, 96, PixelFormats.Pbgra32, null);
         private IReadOnlyList<Layer> mLayers = null;    //In the picture at the moment. Null until the first one.
+        private int mCurrent = -1;                      //Which of them is in the dish.
+        private Layer mChosen = null;                   //By the mouse, since its button was pressed.
+        private Point? mPointer = null;                 //Where the mouse is, unless it is elsewhere.
         private TimeSpan mLastPaint;
 
         public CoreView()
@@ -95,12 +108,13 @@ namespace ConwaysGameOfLife.Core
                 return;
             }
 
-            IReadOnlyList<Layer> layers = Sample.GetLayers();
-            if (mLayers == null || !layers.SequenceEqual(mLayers, ReferenceEqualityComparer.Instance))
+            IReadOnlyList<Layer> layers = Sample.GetLayers(out int current);
+            if (mLayers == null || current != mCurrent || !layers.SequenceEqual(mLayers, ReferenceEqualityComparer.Instance))
             {
                 mLastPaint = now;
                 mLayers = layers;
-                mBitmap.WritePixels(new Int32Rect(0, 0, CorePainter.Width, CorePainter.Height), mPainter.Paint(layers), CorePainter.Width * 4, 0);
+                mCurrent = current;
+                mBitmap.WritePixels(new Int32Rect(0, 0, CorePainter.Width, CorePainter.Height), mPainter.Paint(layers, current), CorePainter.Width * 4, 0);
                 InvalidateVisual();
             }
         }
@@ -118,6 +132,123 @@ namespace ConwaysGameOfLife.Core
             if (mLayers != null && mLayers.Count > 0)
             {
                 DrawMarks(drawingContext, tube);
+                DrawPointers(drawingContext, tube);
+            }
+        }
+
+        /// <summary>
+        /// Show which layer the mouse is over and, if the user has gone back, which one is in the dish.
+        /// </summary>
+        private void DrawPointers(DrawingContext drawingContext, Rect tube)
+        {
+            if (IsBack)
+            {
+                double y = GetMiddle(tube, mCurrent);
+                drawingContext.DrawLine(sCurrentLine, new Point(tube.Left, y), new Point(tube.Right + 5, y));
+                DrawLabel(drawingContext, mLayers[mCurrent].Generation.ToString(), new Point(tube.Right + 5, y), sCurrentLine);
+            }
+
+            int pointed = mPointer != null && !IsMouseCaptured ? GetLayerAt(mPointer.Value) : -1;
+            if (pointed >= 0)
+            {
+                double y = GetMiddle(tube, pointed);
+                drawingContext.DrawLine(sPointedLine, new Point(tube.Left, y), new Point(tube.Right, y));
+                double labelY = y - tube.Top > 20 ? y - 10 : y + 10; //Above the line if there is room.
+                DrawLabel(drawingContext, "Go to " + mLayers[pointed].Generation, new Point(tube.Left + 4, labelY), sPointedLine);
+            }
+        }
+
+        /// <param name="left">Middle of the left edge</param>
+        private void DrawLabel(DrawingContext drawingContext, string words, Point left, Pen edge)
+        {
+            FormattedText text = CreateText(words, edge.Brush);
+            drawingContext.DrawRoundedRectangle(sLabel, edge, new Rect(left.X, left.Y - 7, text.Width + 6, 14), 3, 3);
+            drawingContext.DrawText(text, new Point(left.X + 3, left.Y - text.Height / 2));
+        }
+
+        private FormattedText CreateText(string words, Brush brush)
+        {
+            return new FormattedText(words, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+                new Typeface("Segoe UI"), 9, brush, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+        }
+
+        private static double GetMiddle(Rect tube, int layer)
+        {
+            return tube.Bottom - (layer + 0.5) * LayerHeight;
+        }
+
+        /// <summary>
+        /// Has the user gone back, with later layers still above?
+        /// </summary>
+        private bool IsBack
+        {
+            get
+            {
+                return mLayers != null && mCurrent >= 0 && mCurrent < mLayers.Count - 1;
+            }
+        }
+
+        /// <returns>Which layer is at a position relative to this element, or -1 if none is</returns>
+        private int GetLayerAt(Point position)
+        {
+            int layer = (int)Math.Floor((CapHeight + TubeHeight - position.Y) / LayerHeight);
+            bool isInTube = position.X >= CapOverhang && position.X < CapOverhang + TubeWidth;
+            return isInTube && mLayers != null && layer >= 0 && layer < mLayers.Count ? layer : -1;
+        }
+
+        protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
+        {
+            int layer = GetLayerAt(e.GetPosition(this));
+            if (layer >= 0)
+            {
+                CaptureMouse(); //Keep receiving mouse moves until the button is released.
+                mChosen = null;
+                Choose(layer);
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            Point position = e.GetPosition(this);
+            mPointer = position;
+            if (IsMouseCaptured && mLayers.Count > 0)
+            {
+                int layer = (int)Math.Floor((CapHeight + TubeHeight - position.Y) / LayerHeight);
+                Choose(Math.Clamp(layer, 0, mLayers.Count - 1));
+            }
+            Cursor = IsMouseCaptured || GetLayerAt(position) >= 0 ? Cursors.Hand : null;
+            InvalidateVisual();
+        }
+
+        protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
+        {
+            ReleaseMouseCapture();
+            InvalidateVisual();
+        }
+
+        protected override void OnMouseLeave(MouseEventArgs e)
+        {
+            mPointer = null;
+            InvalidateVisual();
+        }
+
+        protected override void OnMouseWheel(MouseWheelEventArgs e)
+        {
+            int layer = mCurrent + Math.Sign(e.Delta);
+            if (mLayers != null && layer >= 0 && layer < mLayers.Count)
+            {
+                mChosen = null;
+                Choose(layer);
+            }
+            e.Handled = true;
+        }
+
+        private void Choose(int layer)
+        {
+            if (mLayers[layer] != mChosen)
+            {
+                mChosen = mLayers[layer];
+                LayerChosen?.Invoke(mChosen);
             }
         }
 
@@ -127,12 +258,12 @@ namespace ConwaysGameOfLife.Core
             for (int i = 0; i < mLayers.Count; i++)
             {
                 int generation = mLayers[i].Generation;
-                if (generation % GenerationsPerMark == 0)
+                double y = GetMiddle(tube, i);
+                bool isCovered = IsBack && Math.Abs(y - GetMiddle(tube, mCurrent)) < 14;
+                if (generation % GenerationsPerMark == 0 && !isCovered)
                 {
-                    double y = tube.Bottom - (i + 0.5) * LayerHeight;
                     drawingContext.DrawLine(pen, new Point(tube.Right + 2, y), new Point(tube.Right + 5, y));
-                    FormattedText text = new FormattedText(generation.ToString(), CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                        new Typeface("Segoe UI"), 9, Foreground, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                    FormattedText text = CreateText(generation.ToString(), Foreground);
                     drawingContext.DrawText(text, new Point(tube.Right + 7, y - text.Height / 2));
                 }
             }
