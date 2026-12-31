@@ -107,8 +107,8 @@
                 </Menu>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Techno Colour:</Label>
-                <CheckBox IsChecked="{Binding TechnoColour}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Colours:</Label>
+                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="68" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
                 <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>

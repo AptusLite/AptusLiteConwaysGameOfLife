@@ -46,3 +46,9 @@ Speed:
 Drawing:
  - Click a cell to switch it on or off, or hold the left mouse button and drag to draw.
  - Start dragging on a live cell to erase instead.
+
+Colours:
+ - Normal: every live cell is the same colour.
+ - Techno: random colours.
+ - Fire: cells are born yellow and darken to deep red as they age. When they die they leave an ember that fades away.
+ - Ice: the same as Fire, from white to deep blue.

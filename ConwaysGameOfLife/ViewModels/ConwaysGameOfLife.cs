@@ -13,6 +13,7 @@
 //
 //   You should have received a copy of the GNU General Public License
 //   along with this program. If not, see<https://www.gnu.org/licenses/>.
+using ConwaysGameOfLife.Colours;
 using ConwaysGameOfLife.Commands;
 using System;
 using System.Collections.Generic;
@@ -49,13 +50,16 @@ namespace ConwaysGameOfLife.ViewModels
         {
             get
             {
-                if(ViewModelCells.TechnoColour)
+                switch (ViewModelCells.CurrentColourMode)
                 {
-                    return Alive ? GetRandomAliveColour() : DefaultDeadColour;
-                }
-                else
-                {
-                    return Alive ? DefaultAliveColour : DefaultDeadColour;
+                    case ColourMode.Techno:
+                        return Alive ? GetRandomAliveColour() : DefaultDeadColour;
+                    case ColourMode.Fire:
+                        return AgePalette.Fire.GetColour(Alive, mGenerationsSinceChange, DefaultDeadColour);
+                    case ColourMode.Ice:
+                        return AgePalette.Ice.GetColour(Alive, mGenerationsSinceChange, DefaultDeadColour);
+                    default:
+                        return Alive ? DefaultAliveColour : DefaultDeadColour;
                 }
             }
         }
@@ -128,6 +132,9 @@ namespace ConwaysGameOfLife.ViewModels
             NotifyPropertyChanged("ColourStr");
         }
 
+        private const int LongAgo = 1000; //Far more generations than any colour takes to fade.
+        private int mGenerationsSinceChange = LongAgo; //Generations since this cell was born, or since it died.
+
         private bool _mAlive;
         public bool Alive 
         { 
@@ -140,6 +147,7 @@ namespace ConwaysGameOfLife.ViewModels
                 if(_mAlive != value)
                 {
                     _mAlive = value;
+                    mGenerationsSinceChange = value ? 0 : LongAgo; //Only cells that die during the game leave an ember.
                     NotifyPropertyChanged("ColourStr");
                 }
                 
@@ -157,6 +165,37 @@ namespace ConwaysGameOfLife.ViewModels
             {
                 _mTempStateDuringNextStepCalculation = value;
             }
+        }
+
+        /// <summary>
+        /// Move on to the state worked out for the next generation, and age by one generation.
+        /// </summary>
+        public void NextGeneration()
+        {
+            bool isChanging = _mAlive != TempStateDuringNextStepCalculation;
+            _mAlive = TempStateDuringNextStepCalculation;
+            mGenerationsSinceChange = isChanging ? 0 : Math.Min(mGenerationsSinceChange + 1, LongAgo);
+
+            bool isFading = ViewModelCells.IsColouredByAge && mGenerationsSinceChange <= AgePalette.LastChange;
+            if (isChanging || isFading)
+            {
+                RefreshColour();
+            }
+        }
+
+        /// <summary>
+        /// Set the cell as if it were new, with no age and no ember.
+        /// </summary>
+        public void Reset(bool alive)
+        {
+            _mAlive = TempStateDuringNextStepCalculation = alive;
+            mGenerationsSinceChange = alive ? 0 : LongAgo;
+            RefreshColour();
+        }
+
+        public void RefreshColour()
+        {
+            NotifyPropertyChanged("ColourStr");
         }
 
         private void NotifyPropertyChanged([CallerMemberName] String propertyName = "")
@@ -237,6 +276,7 @@ namespace ConwaysGameOfLife.ViewModels
                         }
                     case STATE.PAUSE:
                         {
+                            FadeFinishedGame();
                             GridSizeSliderEnabled = true;
                             break;
                         }
@@ -351,7 +391,7 @@ namespace ConwaysGameOfLife.ViewModels
             HashSet<int> liveCells = pattern.LiveCells.Select(c => (top + c.Y) * CellByCell + left + c.X).ToHashSet();
             for (int i = 0; i < Cells.Count; i++)
             {
-                Cells[i].Alive = Cells[i].TempStateDuringNextStepCalculation = liveCells.Contains(i);
+                Cells[i].Reset(liveCells.Contains(i));
             }
             GenerationNumber = PopulationCount = 0;
         }
@@ -647,18 +687,38 @@ namespace ConwaysGameOfLife.ViewModels
             System.Windows.Application.Current.Shutdown();
         }
 
-        private static volatile bool mTechnoColour = false;
-        public static bool TechnoColour
+        private static volatile ColourMode mColourMode = ColourMode.Normal;
+        public static ColourMode CurrentColourMode
         {
             get
             {
-                return mTechnoColour;
+                return mColourMode;
+            }
+        }
+
+        public static bool IsColouredByAge
+        {
+            get
+            {
+                return mColourMode == ColourMode.Fire || mColourMode == ColourMode.Ice;
+            }
+        }
+
+        public ColourMode[] ColourModes { get; } = Enum.GetValues<ColourMode>();
+
+        public ColourMode SelectedColourMode
+        {
+            get
+            {
+                return mColourMode;
             }
             set
             {
-                if(mTechnoColour != value)
+                if (mColourMode != value)
                 {
-                    mTechnoColour = value;
+                    mColourMode = value;
+                    Cells.ToList().ForEach(c => c.RefreshColour());
+                    NotifyPropertyChanged("SelectedColourMode");
                 }
             }
         }
@@ -767,8 +827,19 @@ namespace ConwaysGameOfLife.ViewModels
                     isStable = false;
             }
 
-            Cells.ToList().ForEach(c => c.Alive = c.TempStateDuringNextStepCalculation);
+            Cells.ToList().ForEach(c => c.NextGeneration());
             UpdateStateAndStatus(isStable, ++GenerationNumber);
+        }
+
+        /// <summary>
+        /// Once nothing more can happen, let the colours carry on ageing so that no embers are left glowing.
+        /// </summary>
+        private void FadeFinishedGame()
+        {
+            if (Status == STATUS.STABLE || Status == STATUS.EXTINCT)
+            {
+                Cells.ToList().ForEach(c => c.NextGeneration());
+            }
         }
 
         /// <summary>
