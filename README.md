@@ -39,3 +39,6 @@ Starting patterns:
 
 Wrap Edges:
  - Tick it to join opposite edges of the grid, so a glider leaving one side reappears on the other.
+
+Speed:
+ - Use the Speed slider to run at 1 to 30 generations per second. It can be moved while the game is running.

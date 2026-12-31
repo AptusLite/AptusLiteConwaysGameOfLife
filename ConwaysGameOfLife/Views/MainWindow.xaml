@@ -69,6 +69,9 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Vertical" Grid.Row="0" Margin="5,0">
+                    <Label HorizontalAlignment="Center" Content="{Binding Speed}" ContentStringFormat="Speed: {0} / sec"/>
+                    <Slider x:Name="sldSpeed" Value="{Binding Speed}" TickFrequency="1" IsSnapToTickEnabled="True" Minimum="1" Maximum="30"
+                            ToolTip="Generations per second"/>
                     <Label HorizontalAlignment="Center">Pattern:</Label>
                     <ComboBox x:Name="cmbPattern" ItemsSource="{Binding Source={StaticResource PatternsByCategory}}" IsSynchronizedWithCurrentItem="False"
                               SelectedItem="{Binding SelectedPattern}" IsEnabled="{Binding GridSizeSliderEnabled}" MaxDropDownHeight="450"

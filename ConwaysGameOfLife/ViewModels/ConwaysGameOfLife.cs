@@ -172,7 +172,9 @@ namespace ConwaysGameOfLife.ViewModels
         public enum STATE { START, STEP, PAUSE, STOP, CLEAR};
         public enum STATUS { EXTINCT, STABLE, RUNNING, MAX_GENERATION };
 
-        private static int TimeBetweenGenerationsInMilliseconds = Convert.ToInt32(ConfigurationManager.AppSettings["TimeBetweenGenerationsInMilliseconds"]);
+        private const int MinSpeed = 1;
+        private const int MaxSpeed = 30;
+        private static readonly int TimeBetweenGenerationsInMilliseconds = Convert.ToInt32(ConfigurationManager.AppSettings["TimeBetweenGenerationsInMilliseconds"]);
         private const int MaxCellByCell = 45; //Maximum amount of X-by-Y cells.
         private const int PatternMargin = 5; //Empty cells wanted on each side of a pattern, so it has room to move.
         private static int mCellByCell = MaxCellByCell; //Default amount of X-by-Y cells.
@@ -447,17 +449,37 @@ namespace ConwaysGameOfLife.ViewModels
             return (position + mCellByCell) % mCellByCell;
         }
 
+        private volatile int mSpeed = Math.Clamp(1000 / Math.Max(1, TimeBetweenGenerationsInMilliseconds), MinSpeed, MaxSpeed);
+        /// <summary>
+        /// Generations per second. Starts at the speed set by TimeBetweenGenerationsInMilliseconds in App.config.
+        /// </summary>
+        public int Speed
+        {
+            get
+            {
+                return mSpeed;
+            }
+            set
+            {
+                if (mSpeed != value)
+                {
+                    mSpeed = value;
+                    NotifyPropertyChanged("Speed");
+                }
+            }
+        }
+
         private readonly Stopwatch mClock = Stopwatch.StartNew();
         private readonly AutoResetEvent mWakeGameLoop = new AutoResetEvent(false); //Set to act on user input without waiting for the next frame.
 
         /// <summary>
-        /// Frame should last TimeBetweenGenerationsInMilliseconds in total, unless the game loop is woken early.
+        /// Frame should last as long as Speed asks for, unless the game loop is woken early.
         /// </summary>
         /// <param name="startFrameTime"></param>
         /// <returns>Start time of the next frame</returns>
         private TimeSpan FrameSleep(TimeSpan startFrameTime)
         {
-            TimeSpan nextFrameTime = startFrameTime + TimeSpan.FromMilliseconds(TimeBetweenGenerationsInMilliseconds);
+            TimeSpan nextFrameTime = startFrameTime + TimeSpan.FromSeconds(1.0 / Speed);
             TimeSpan timeLeft = nextFrameTime - mClock.Elapsed;
             if (timeLeft <= TimeSpan.Zero || mWakeGameLoop.WaitOne(timeLeft))
             {
