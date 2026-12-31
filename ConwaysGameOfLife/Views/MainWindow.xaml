@@ -24,13 +24,14 @@
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
         xmlns:feeding="clr-namespace:ConwaysGameOfLife.Feeding"
         xmlns:views="clr-namespace:ConwaysGameOfLife.Views"
+        xmlns:core="clr-namespace:ConwaysGameOfLife.Core"
         xmlns:notebook="clr-namespace:ConwaysGameOfLife.Notebook"
         xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
         Icon="/AppIcon.ico"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
-        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="836">
+        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="949">
 
     <Window.Resources>
         <ResourceDictionary>
@@ -46,6 +47,42 @@
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
                         <Setter Property="Foreground" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="SidePanel" TargetType="Rectangle"> <!--The water carries on behind the core sample and the notebook.-->
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#268496" Offset="0"/>
+                                    <GradientStop Color="#062442" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsVent}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#080C18" Offset="0"/>
+                                    <GradientStop Color="#100C14" Offset="0.55"/>
+                                    <GradientStop Color="#2C100C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsDeepVent}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#050C14" Offset="0"/>
+                                    <GradientStop Color="#0C0C10" Offset="0.6"/>
+                                    <GradientStop Color="#26100A" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -88,6 +125,7 @@
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="1*"/>
@@ -103,34 +141,35 @@
                               Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}"/>
             <microscope:DeepVentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
                               Visibility="{Binding IsDeepVent, Converter={StaticResource VisibleIfTrue}}"/>
-            <Grid Grid.Column="7" Grid.RowSpan="6" Width="236" ClipToBounds="True"
+            <!--Fade the scenery into the water behind the core sample, instead of cutting it off.-->
+            <Rectangle Grid.ColumnSpan="7" Grid.RowSpan="6" HorizontalAlignment="Right" Width="45" Style="{StaticResource SidePanel}" IsHitTestVisible="False"
+                       Visibility="{Binding IsCoreOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="Transparent" Offset="0"/>
+                        <GradientStop Color="Black" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+            <Grid Grid.Column="7" Grid.RowSpan="6" Width="113" ClipToBounds="True"
+                  Visibility="{Binding IsCoreOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle Style="{StaticResource SidePanel}"/>
+                <Label Margin="4,20,0,0" VerticalAlignment="Top" ToolTip="The history of the dish. Each generation settles as a layer, squashed flat, with the newest on top">Core Sample:</Label>
+                <core:CoreView Sample="{Binding Core}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,45,0,0">
+                    <core:CoreView.Style>
+                        <Style TargetType="core:CoreView">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </core:CoreView.Style>
+                </core:CoreView>
+            </Grid>
+            <Grid Grid.Column="8" Grid.RowSpan="6" Width="236" ClipToBounds="True"
                   Visibility="{Binding IsNotebookOpen, Converter={StaticResource VisibleIfTrue}}">
-                <Rectangle Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}">
-                    <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#268496" Offset="0"/>
-                            <GradientStop Color="#062442" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}">
-                    <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#080C18" Offset="0"/>
-                            <GradientStop Color="#100C14" Offset="0.55"/>
-                            <GradientStop Color="#2C100C" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
-                <Rectangle Visibility="{Binding IsDeepVent, Converter={StaticResource VisibleIfTrue}}">
-                    <Rectangle.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="#050C14" Offset="0"/>
-                            <GradientStop Color="#0C0C10" Offset="0.6"/>
-                            <GradientStop Color="#26100A" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Rectangle.Fill>
-                </Rectangle>
+                <Rectangle Style="{StaticResource SidePanel}"/>
                 <notebook:NotebookView Page="{Binding NotebookPage}" PointedSpecies="{Binding PointedSpecies}" Margin="8,26,8,8"/>
             </Grid>
             <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
@@ -175,10 +214,11 @@
                 <Button Content="STOP" Grid.Row="5" Margin="5" Command="{Binding StopCmd}"/>
                 <Button Content="CLEAR" Grid.Row="6" Margin="5" Command="{Binding ClearCmd}"/>
             </Grid>
-            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="8">
+            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="9">
                 <Menu >
                     <MenuItem Header="Menu">
                         <MenuItem Header="Lab Notebook" IsCheckable="True" IsChecked="{Binding IsNotebookOpen}"/>
+                        <MenuItem Header="Core Sample" IsCheckable="True" IsChecked="{Binding IsCoreOpen}"/>
                         <MenuItem Header="About" Command="{Binding AboutCmd}"/>
                         <MenuItem Header="Exit" Command="{Binding ExitCmd}"/>
                     </MenuItem>

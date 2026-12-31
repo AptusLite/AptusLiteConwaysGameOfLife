@@ -69,6 +69,12 @@ Music:
  - Nothing is born in a still life, so it is silent.
  - The number of notes, the lowest note and the scale can be changed at the top of ConwaysGameOfLife/Sound/LifeMusic.cs.
 
+Core Sample:
+ - A tube of sediment beside the dish. Each generation settles on top as a thin layer, showing which columns of the board had life in them.
+ - Still lifes leave stripes, Blinkers leave a pulse, and Gliders leave a slanting line. Lightning leaves a band of ash.
+ - New layers glow until they have been buried for a while. The tube holds the last 312 generations.
+ - Show or hide it from the Menu.
+
 Lab Notebook:
  - Names what it recognises in the dish, such as Gliders and Blocks, and keeps a diary of what happens.
  - Something has to last a few generations before it is written down. Anything not recognised is counted as unidentified.

@@ -22,6 +22,7 @@ namespace ConwaysGameOfLife
     public partial class MainWindow : Window
     {
         private const double NotebookWidth = 236; //The same as in MainWindow.xaml.
+        private const double CoreWidth = 113;
 
         public MainWindow()
         {
@@ -34,6 +35,10 @@ namespace ConwaysGameOfLife
                 if (e.PropertyName == "IsNotebookOpen")
                 {
                     Width += viewModel.IsNotebookOpen ? NotebookWidth : -NotebookWidth;
+                }
+                if (e.PropertyName == "IsCoreOpen")
+                {
+                    Width += viewModel.IsCoreOpen ? CoreWidth : -CoreWidth;
                 }
             };
         }

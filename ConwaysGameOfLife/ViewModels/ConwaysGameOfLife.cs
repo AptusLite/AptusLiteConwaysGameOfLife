@@ -28,6 +28,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
 using ConwaysGameOfLife.Feeding;
+using ConwaysGameOfLife.Core;
 using ConwaysGameOfLife.Notebook;
 using ConwaysGameOfLife.Patterns;
 using ConwaysGameOfLife.Sound;
@@ -374,6 +375,28 @@ namespace ConwaysGameOfLife.ViewModels
         }
 
         /// <summary>
+        /// The history of the dish, in layers.
+        /// </summary>
+        public CoreSample Core { get; } = new CoreSample();
+
+        private bool mIsCoreOpen = true;
+        public bool IsCoreOpen
+        {
+            get
+            {
+                return mIsCoreOpen;
+            }
+            set
+            {
+                if (mIsCoreOpen != value)
+                {
+                    mIsCoreOpen = value;
+                    NotifyPropertyChanged("IsCoreOpen");
+                }
+            }
+        }
+
+        /// <summary>
         /// Called by the game loop after each generation, and while the game is stopped in case the user has drawn something.
         /// </summary>
         private void UpdateNotebook()
@@ -396,7 +419,9 @@ namespace ConwaysGameOfLife.ViewModels
 
         private void ObserveBoard()
         {
-            mNotes.Observe(Cells.Select(c => c.Alive).ToArray(), CellByCell, WrapEdges, GenerationNumber, mWasFoodEaten);
+            bool[] cells = Cells.Select(c => c.Alive).ToArray();
+            Core.Observe(cells, CellByCell, GenerationNumber);
+            mNotes.Observe(cells, CellByCell, WrapEdges, GenerationNumber, mWasFoodEaten);
         }
 
         private void CreateCells()
@@ -414,6 +439,7 @@ namespace ConwaysGameOfLife.ViewModels
             CalculateNeighbours();
             Food.Clear(CellByCell);
             mNotes.StartDish(null);
+            Core.Clear();
         }
 
         private void ClearGameOfLifeBoard()
@@ -512,6 +538,7 @@ namespace ConwaysGameOfLife.ViewModels
             GenerationNumber = PopulationCount = 0;
             Food.Clear(CellByCell);
             mNotes.StartDish(pattern.Name);
+            Core.Clear();
         }
 
         public Food Food { get; } = new Food();
@@ -614,6 +641,7 @@ namespace ConwaysGameOfLife.ViewModels
             PopulationCount = HowManyAreAlive();
             Status = STATUS.RUNNING;
             mNotes.Write("Spark struck!", Mark.Spark);
+            Core.AddSpark();
             if (Sound && IsMicroscope)
             {
                 SoundManager.PlayThunder();
