@@ -23,17 +23,27 @@ using ConwaysGameOfLife.ViewModels;
 namespace ConwaysGameOfLife.Microscope
 {
     /// <summary>
-    /// Shows the board through a microscope. It is only redrawn when a cell has changed.
+    /// Shows the board through a microscope. Cells swell when they are born and shrink away when they die.
+    /// It is only redrawn while something is changing.
     /// </summary>
     public class MicroscopeView : FrameworkElement
     {
+        private const double LongestChange = 0.45;  //Seconds taken to swell or shrink, when the game is running slowly.
+        private const double LongestFrame = 0.1;    //Seconds. After a longer delay, carry on from where it was instead of jumping.
+
         private readonly WriteableBitmap mBitmap = new WriteableBitmap(
             MicroscopeRenderer.Size, MicroscopeRenderer.Size, 96, 96, PixelFormats.Pbgra32, null);
 
         private MicroscopeRenderer mRenderer = null;
         private ColourMode mColourMode = ColourMode.Normal;
         private int mRendererCellByCell = 0;
-        private bool[] mAlive = new bool[0];
+        private TimeSpan mLastUpdate;
+
+        //For each cell, how far it has grown from 0 to 1, and the size this gives it once movement is eased in and out.
+        private float[] mBodyGrowth = new float[0];
+        private float[] mGhostGrowth = new float[0];
+        private float[] mBodySizes = new float[0];
+        private float[] mGhostSizes = new float[0];
         private int[] mGenerations = new int[0];
 
         public MicroscopeView()
@@ -43,6 +53,7 @@ namespace ConwaysGameOfLife.Microscope
                 CompositionTarget.Rendering -= Update;
                 if (IsVisible)
                 {
+                    mGenerations = new int[0]; //Start with everything at full size.
                     CompositionTarget.Rendering += Update;
                 }
             };
@@ -95,10 +106,14 @@ namespace ConwaysGameOfLife.Microscope
                 return;
             }
 
-            bool isChanged = ReadCells(viewModel);
+            TimeSpan now = ((RenderingEventArgs)e).RenderingTime;
+            double elapsed = Math.Min((now - mLastUpdate).TotalSeconds, LongestFrame);
+            mLastUpdate = now;
+
+            bool isChanged = UpdateCells(viewModel, elapsed);
             if (mRenderer == null || isChanged || mColourMode != viewModel.SelectedColourMode)
             {
-                int[] pixels = GetRenderer(viewModel).Draw(mAlive, mGenerations);
+                int[] pixels = GetRenderer(viewModel).Draw(mBodySizes, mGhostSizes, mGenerations);
                 mBitmap.WritePixels(new Int32Rect(0, 0, MicroscopeRenderer.Size, MicroscopeRenderer.Size), pixels, MicroscopeRenderer.Size * 4, 0);
             }
         }
@@ -114,26 +129,62 @@ namespace ConwaysGameOfLife.Microscope
             return mRenderer;
         }
 
-        /// <returns>True if any cell is different from last time</returns>
-        private bool ReadCells(ViewModelCells viewModel)
+        /// <summary>
+        /// Move every cell a little closer to the size it should be.
+        /// </summary>
+        /// <returns>True if any cell looks different from last time</returns>
+        private bool UpdateCells(ViewModelCells viewModel, double elapsed)
         {
             int count = viewModel.Cells.Count;
-            bool isChanged = mAlive.Length != count;
-            if (isChanged)
+            bool isNew = mGenerations.Length != count;
+            if (isNew)
             {
-                mAlive = new bool[count];
+                mBodyGrowth = new float[count];
+                mGhostGrowth = new float[count];
+                mBodySizes = new float[count];
+                mGhostSizes = new float[count];
                 mGenerations = new int[count];
             }
+
+            //Finish just before the next generation is due.
+            double duration = Math.Min(LongestChange, 0.9 / viewModel.Speed);
+            bool isInstant = isNew || !SystemParameters.ClientAreaAnimation; //Also instant if the user has turned animations off in Windows.
+            float step = isInstant ? 1 : (float)(elapsed / duration);
+
+            bool isChanged = isNew;
             for (int i = 0; i < count; i++)
             {
                 Cell cell = viewModel.Cells[i];
                 bool alive = cell.Alive;
-                int generations = cell.GenerationsSinceChange;
-                isChanged |= mAlive[i] != alive || mGenerations[i] != generations;
-                mAlive[i] = alive;
-                mGenerations[i] = generations;
+                int generations = Math.Min(cell.GenerationsSinceChange, MicroscopeRenderer.GrowGenerations); //Nothing looks different after this.
+                bool isGhost = !alive && generations < MicroscopeRenderer.GhostGenerations;
+
+                float body = MoveTowards(mBodyGrowth[i], alive ? 1 : 0, step);
+                float ghost = isGhost ? 1 : MoveTowards(mGhostGrowth[i], 0, step); //Starts at full size, hidden behind the body.
+                if (body != mBodyGrowth[i] || ghost != mGhostGrowth[i] || (alive && generations != mGenerations[i]))
+                {
+                    isChanged = true;
+                    mBodyGrowth[i] = body;
+                    mGhostGrowth[i] = ghost;
+                    mBodySizes[i] = Ease(body);
+                    mGhostSizes[i] = Ease(ghost);
+                }
+                mGenerations[i] = alive ? generations : 0;
             }
             return isChanged;
+        }
+
+        private static float MoveTowards(float value, float target, float step)
+        {
+            return value < target ? Math.Min(target, value + step) : Math.Max(target, value - step);
+        }
+
+        /// <summary>
+        /// Start and finish a movement gently, instead of at a constant speed.
+        /// </summary>
+        private static float Ease(float growth)
+        {
+            return growth * growth * (3 - 2 * growth);
         }
 
         protected override void OnRender(DrawingContext drawingContext)

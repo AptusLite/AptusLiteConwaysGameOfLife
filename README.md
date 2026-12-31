@@ -52,3 +52,4 @@ Look:
  - Ice: the same as Fire, from white to deep blue.
  - Pond, Darkfield and Stained: see the cells as organisms under a microscope. A smaller grid is magnified to fill the lens.
    The corners of the grid are hidden by the round lens, but the game carries on there. The window becomes underwater, with drifting plankton.
+   Cells swell when they are born and shrink away when they die.

@@ -33,8 +33,8 @@ namespace ConwaysGameOfLife.Microscope
         private const float LensRadiusPerCell = 25f / 45f;      //Radius of the lens in cells, for each cell along the board.
         private const float BlobRadius = 1.3f;                  //In cells, so that blobs overlap their neighbours.
         private const float Threshold = 0.5f;
-        private const int GhostGenerations = 4;                 //Generations a dead cell leaves a faint outline for.
-        private const int GrowGenerations = 10;                 //Generations a nucleus takes to grow to full size.
+        public const int GhostGenerations = 4;                  //Generations a dead cell leaves a faint outline for.
+        public const int GrowGenerations = 10;                  //Generations a nucleus takes to grow to full size.
         private const int TableSteps = 256;                     //Table entries per unit of density
         private const int TableSize = 8 * TableSteps;
 
@@ -52,7 +52,9 @@ namespace ConwaysGameOfLife.Microscope
         private readonly float[] mShineTable = new float[TableSize];
         private readonly float[] mGhostTable = new float[TableSize];
 
-        //Worked out for every picture.
+        //Worked out for every picture, but only between the start and end of the part of each row that is in use.
+        private readonly int[] mRowStart = new int[Size];
+        private readonly int[] mRowEnd = new int[Size];
         private readonly float[] mDensity = new float[Size * Size];
         private readonly float[] mGhostDensity = new float[Size * Size];
         private readonly int[] mPixels = new int[Size * Size];
@@ -64,6 +66,7 @@ namespace ConwaysGameOfLife.Microscope
             mCellSize = GetCellSize(cellByCell);
             CreateTables();
             Parallel.For(0, Size, CreateBackgroundRow);
+            Array.Copy(mBackgroundPixels, mPixels, mPixels.Length);
         }
 
         /// <summary>
@@ -79,31 +82,47 @@ namespace ConwaysGameOfLife.Microscope
             return Math.Pow(x - Size / 2.0, 2) + Math.Pow(y - Size / 2.0, 2) < LensRadius * LensRadius;
         }
 
-        /// <param name="alive">Whether each cell is alive, row by row</param>
+        /// <param name="bodySizes">Size of each cell's body, row by row. 0 is not there, 1 is full size</param>
+        /// <param name="ghostSizes">Size of the ghost left by each cell</param>
         /// <param name="generations">Generations since each cell was born, or since it died</param>
         /// <returns>Pixels in Pbgra32 format, reused by the next call</returns>
-        public int[] Draw(bool[] alive, int[] generations)
+        public int[] Draw(float[] bodySizes, float[] ghostSizes, int[] generations)
         {
-            Array.Copy(mBackgroundPixels, mPixels, mPixels.Length);
-            Parallel.For(0, Size, y => AddDensityRow(y, alive, generations));
-            Parallel.For(0, Size, DrawBodyRow);
-            for (int i = 0; i < alive.Length; i++)
+            Parallel.For(0, Size, y =>
             {
-                if (alive[i])
+                ClearRow(y);
+                AddDensityRow(y, bodySizes, ghostSizes);
+            });
+            Parallel.For(0, Size, DrawBodyRow);
+            for (int i = 0; i < bodySizes.Length; i++)
+            {
+                if (bodySizes[i] > 0)
                 {
-                    DrawNucleus(i, generations[i]);
+                    DrawNucleus(i, bodySizes[i], generations[i]);
                 }
             }
             return mPixels;
         }
 
-        private void AddDensityRow(int y, bool[] alive, int[] generations)
+        /// <summary>
+        /// Remove what was drawn in this row last time.
+        /// </summary>
+        private void ClearRow(int y)
         {
-            int row = y * Size;
-            Array.Clear(mDensity, row, Size);
-            Array.Clear(mGhostDensity, row, Size);
+            int length = mRowEnd[y] - mRowStart[y];
+            if (length > 0)
+            {
+                int start = y * Size + mRowStart[y];
+                Array.Copy(mBackgroundPixels, start, mPixels, start, length);
+                Array.Clear(mDensity, start, length);
+                Array.Clear(mGhostDensity, start, length);
+            }
+            mRowStart[y] = Size;
+            mRowEnd[y] = 0;
+        }
 
-            float reach = BlobRadius * mCellSize;
+        private void AddDensityRow(int y, float[] bodySizes, float[] ghostSizes)
+        {
             float boardY = (y - Size / 2f) / mCellSize + mCellByCell / 2f;
             int firstCellY = Math.Max(0, (int)Math.Floor(boardY - BlobRadius - 1));
             int lastCellY = Math.Min(mCellByCell - 1, (int)Math.Ceiling(boardY + BlobRadius + 1));
@@ -112,9 +131,13 @@ namespace ConwaysGameOfLife.Microscope
                 for (int cellX = 0; cellX < mCellByCell; cellX++)
                 {
                     int cell = cellY * mCellByCell + cellX;
-                    if (alive[cell] || generations[cell] < GhostGenerations)
+                    if (bodySizes[cell] > 0)
                     {
-                        AddBlobRow(alive[cell] ? mDensity : mGhostDensity, y, GetCentre(cellX), GetCentre(cellY), reach);
+                        AddBlobRow(mDensity, y, GetCentre(cellX), GetCentre(cellY), BlobRadius * mCellSize * bodySizes[cell]);
+                    }
+                    if (ghostSizes[cell] > 0)
+                    {
+                        AddBlobRow(mGhostDensity, y, GetCentre(cellX), GetCentre(cellY), BlobRadius * mCellSize * ghostSizes[cell]);
                     }
                 }
             }
@@ -122,8 +145,11 @@ namespace ConwaysGameOfLife.Microscope
 
         private void AddBlobRow(float[] density, int y, float centreX, float centreY, float reach)
         {
-            int first = Math.Max(0, (int)(centreX - reach * 1.1f));
-            int last = Math.Min(Size - 1, (int)(centreX + reach * 1.1f) + 1);
+            float widest = reach + 0.1f * mCellSize; //Allow for the wobble.
+            int first = Math.Max(0, (int)(centreX - widest));
+            int last = Math.Min(Size - 1, (int)(centreX + widest) + 1);
+            mRowStart[y] = Math.Min(mRowStart[y], first);
+            mRowEnd[y] = Math.Max(mRowEnd[y], last + 1);
             for (int x = first; x <= last; x++)
             {
                 float distanceX = x + mWobble[y] - centreX;
@@ -140,7 +166,7 @@ namespace ConwaysGameOfLife.Microscope
         {
             Vector3 body = ToVector(mLook.Body);
             Vector3 membrane = ToVector(mLook.Membrane);
-            for (int i = y * Size; i < (y + 1) * Size; i++)
+            for (int i = y * Size + mRowStart[y]; i < y * Size + mRowEnd[y]; i++)
             {
                 float density = mDensity[i];
                 float ghost = mGhostDensity[i];
@@ -188,11 +214,12 @@ namespace ConwaysGameOfLife.Microscope
             return Math.Clamp((slopeX * 0.6f + slopeY * 0.8f) / length, 0, 1);
         }
 
-        private void DrawNucleus(int cell, int generations)
+        private void DrawNucleus(int cell, float size, int generations)
         {
-            float radius = mCellSize * (0.17f + 0.11f * Math.Min(1, generations / (float)GrowGenerations));
-            float centreX = GetCentre(cell % mCellByCell) + (GetNoise(cell, 3) - 0.5f) * mCellSize * 0.34f;
-            float centreY = GetCentre(cell / mCellByCell) + (GetNoise(cell, 7) - 0.5f) * mCellSize * 0.34f;
+            float scale = mCellSize * size;
+            float radius = scale * (0.17f + 0.11f * Math.Min(1, generations / (float)GrowGenerations));
+            float centreX = GetCentre(cell % mCellByCell) + (GetNoise(cell, 3) - 0.5f) * scale * 0.34f;
+            float centreY = GetCentre(cell / mCellByCell) + (GetNoise(cell, 7) - 0.5f) * scale * 0.34f;
             Vector3 nucleus = ToVector(mLook.Nucleus);
 
             for (int y = Math.Max(0, (int)(centreY - radius - 1)); y <= Math.Min(Size - 1, centreY + radius + 1); y++)
