@@ -321,6 +321,40 @@ namespace ConwaysGameOfLife.ViewModels
             }
         }
 
+        private Species mPointedSpecies = null;
+        /// <summary>
+        /// The species that the user is pointing at in the lab notebook, or null.
+        /// </summary>
+        public Species PointedSpecies
+        {
+            get
+            {
+                return mPointedSpecies;
+            }
+            set
+            {
+                if (mPointedSpecies != value)
+                {
+                    mPointedSpecies = value;
+                    NotifyPropertyChanged("PointedSpecies");
+                }
+            }
+        }
+
+        /// <returns>Positions on the board of every one of a species</returns>
+        public IEnumerable<Point> FindSpecies(Species species)
+        {
+            return mNotes.Find(species).Select(p => new Point(WrapPosition(p.X), WrapPosition(p.Y)));
+        }
+
+        /// <summary>
+        /// Something that crosses a joined edge can have its middle just off the board, so bring it back on.
+        /// </summary>
+        private static double WrapPosition(double cells)
+        {
+            return (cells + mCellByCell) % mCellByCell * RatioOfCellToCanvas;
+        }
+
         private bool mIsNotebookOpen = true;
         public bool IsNotebookOpen
         {

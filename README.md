@@ -58,6 +58,7 @@ Sound:
 Lab Notebook:
  - Names what it recognises in the dish, such as Gliders and Blocks, and keeps a diary of what happens.
  - Something has to last a few generations before it is written down. Anything not recognised is counted as unidentified.
+ - Point at a name to ring every one of them in the dish. An arrow at the edge of the lens points to any hidden by its corners.
  - Open or close it from the Menu.
  - To add something for it to recognise, draw it in ConwaysGameOfLife/Notebook/SpeciesCatalogue.cs.
 

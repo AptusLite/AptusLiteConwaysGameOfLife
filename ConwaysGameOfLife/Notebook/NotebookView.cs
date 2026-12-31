@@ -18,6 +18,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace ConwaysGameOfLife.Notebook
@@ -40,6 +41,7 @@ namespace ConwaysGameOfLife.Notebook
         private static readonly Brush Ink = CreateBrush(Color.FromRgb(38, 52, 104));
         private static readonly Brush RedInk = CreateBrush(Color.FromRgb(176, 44, 40));
         private static readonly Brush Pencil = CreateBrush(Color.FromRgb(84, 80, 84));
+        private static readonly Brush Highlighter = CreateBrush(Color.FromArgb(120, 255, 232, 60));
         private static readonly Brush CellBrush = CreateBrush(Color.FromArgb(60, 176, 60, 44));
 
         public static readonly DependencyProperty PageProperty = DependencyProperty.Register(
@@ -51,8 +53,39 @@ namespace ConwaysGameOfLife.Notebook
             set { SetValue(PageProperty, value); }
         }
 
+        public static readonly DependencyProperty PointedSpeciesProperty = DependencyProperty.Register(
+            "PointedSpecies", typeof(Species), typeof(NotebookView), new FrameworkPropertyMetadata(null,
+                FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
+
+        /// <summary>
+        /// The species that the mouse is pointing at, or null.
+        /// </summary>
+        public Species PointedSpecies
+        {
+            get { return (Species)GetValue(PointedSpeciesProperty); }
+            set { SetValue(PointedSpeciesProperty, value); }
+        }
+
+        private readonly List<(Rect Area, Species Species)> mRows = new List<(Rect, Species)>(); //Where each species is on the page.
         private Drawing mPaper = null; //Drawn once, as it never changes.
         private Size mPaperSize;
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            //Only when the mouse moves, so that it stays on the same species if the list changes underneath it.
+            SetCurrentValue(PointedSpeciesProperty, GetSpeciesAt(e.GetPosition(this)));
+            Cursor = PointedSpecies == null ? null : Cursors.Hand;
+        }
+
+        protected override void OnMouseLeave(MouseEventArgs e)
+        {
+            SetCurrentValue(PointedSpeciesProperty, null);
+        }
+
+        private Species GetSpeciesAt(Point position)
+        {
+            return mRows.Find(row => row.Area.Contains(position)).Species;
+        }
 
         protected override void OnRender(DrawingContext drawingContext)
         {
@@ -82,8 +115,17 @@ namespace ConwaysGameOfLife.Notebook
         {
             double rowHeight = Math.Min(TallestRow, RoomForSpecies / Math.Max(1, Page.InDish.Count));
             double fontSize = Math.Min(13.5, rowHeight * 0.6);
+            mRows.Clear();
             foreach (Count count in Page.InDish)
             {
+                Rect row = new Rect(RedLine, y, ActualWidth - RedLine, rowHeight);
+                mRows.Add((row, count.Species));
+                if (count.Species == PointedSpecies)
+                {
+                    double stroke = Math.Min(24, rowHeight);
+                    drawingContext.DrawRectangle(Highlighter, null, new Rect(78, y + (rowHeight - stroke) / 2, ActualWidth - 84, stroke));
+                }
+
                 double textTop = y + (rowHeight - fontSize * 1.75) / 2;
                 DrawSketch(drawingContext, count.Species, new Point(56, y + rowHeight / 2), new Size(36, rowHeight - 7));
                 DrawText(drawingContext, count.Species.Name, 82, textTop, fontSize, Ink, Handwriting, 0, ActualWidth - 82 - 42);

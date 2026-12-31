@@ -123,6 +123,20 @@ namespace ConwaysGameOfLife.Notebook
         }
 
         /// <summary>
+        /// Where every one of a species is, counting only those listed on the page.
+        /// </summary>
+        /// <returns>Middle of each, in cells from the top left of the board</returns>
+        public IReadOnlyList<(double X, double Y)> Find(Species species)
+        {
+            lock (mLock)
+            {
+                return mSubjects.Where(s => s.Sighting.Species == species && s.IsBelieved)
+                    .Select(s => (s.Sighting.X + 0.5, s.Sighting.Y + 0.5))
+                    .ToList();
+            }
+        }
+
+        /// <summary>
         /// Look at the board. Can be called as often as you like, as it does nothing if the board is the same as last time.
         /// </summary>
         public void Observe(bool[] alive, int cellByCell, bool wrap, int generation)

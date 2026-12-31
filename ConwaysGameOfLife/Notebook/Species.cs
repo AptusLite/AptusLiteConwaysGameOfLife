@@ -13,6 +13,7 @@
 //
 //   You should have received a copy of the GNU General Public License
 //   along with this program. If not, see<https://www.gnu.org/licenses/>.
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -30,6 +31,11 @@ namespace ConwaysGameOfLife.Notebook
         public string Plural { get; }
         public IReadOnlyList<(int X, int Y)> Cells { get; }
 
+        /// <summary>
+        /// Width or height in cells, whichever is larger.
+        /// </summary>
+        public int Size { get; }
+
         public Species(string name, string plural, params string[] rows)
         {
             Name = name;
@@ -38,6 +44,7 @@ namespace ConwaysGameOfLife.Notebook
                 .Where(c => c.Cell == 'O')
                 .Select(c => (c.X, c.Y))
                 .ToList();
+            Size = Cells.Max(c => Math.Max(c.X, c.Y)) + 1;
         }
 
         /// <summary>

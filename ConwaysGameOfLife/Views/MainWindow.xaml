@@ -93,7 +93,7 @@
                         </LinearGradientBrush>
                     </Rectangle.Fill>
                 </Rectangle>
-                <notebook:NotebookView Page="{Binding NotebookPage}" Margin="8,26,8,8"/>
+                <notebook:NotebookView Page="{Binding NotebookPage}" PointedSpecies="{Binding PointedSpecies}" Margin="8,26,8,8"/>
             </Grid>
             <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
@@ -227,6 +227,8 @@
                               MouseLeftButtonUp="Board_MouseLeftButtonUp"/>
                     <microscope:Lightning x:Name="lightning" Height="{Binding Height}" Width="{Binding Width}"
                               Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
+                    <notebook:Finder Microscope="{x:Reference microscope}" Species="{Binding PointedSpecies}"
+                              Height="{Binding Height}" Width="{Binding Width}"/>
                 </Grid>
             </Border>
         </Grid>
