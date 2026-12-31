@@ -1,0 +1,148 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--Dark glass number boxes, tick boxes and sliders for the microscope looks. The other looks keep the normal ones.-->
+
+    <!--The colour of the light in the water, when the mouse is over something-->
+    <Style x:Key="MicroscopeBoxGlow" TargetType="Border">
+        <Setter Property="Background" Value="#40F07830"/>
+        <Setter Property="BorderBrush" Value="#F09050"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter Property="Background" Value="#4060E0E0"/>
+                <Setter Property="BorderBrush" Value="#90F0F0"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--Number boxes. One that can be typed in has a brighter edge than those that only show something.-->
+    <ControlTemplate x:Key="MicroscopeTextBox" TargetType="TextBox">
+        <Grid>
+            <Border x:Name="edge" Background="{TemplateBinding Background}" BorderBrush="#C0FFFFFF" BorderThickness="1" CornerRadius="3"/>
+            <Border x:Name="glow" Style="{StaticResource MicroscopeBoxGlow}" BorderThickness="1" CornerRadius="3" Visibility="Hidden"/>
+            <ScrollViewer x:Name="PART_ContentHost" Margin="1" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="edge" Property="BorderBrush" Value="#38FFFFFF"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="TextBox">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                <Setter Property="Template" Value="{StaticResource MicroscopeTextBox}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="CaretBrush" Value="White"/>
+                <Setter Property="Background" Value="#C80E1622"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter Property="Background" Value="#B0083040"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--Tick boxes. None of them have words inside, as their labels are beside them.-->
+    <ControlTemplate x:Key="MicroscopeCheckBox" TargetType="CheckBox">
+        <Grid x:Name="all" Width="16" Height="15" Background="Transparent">
+            <Border Background="{TemplateBinding Background}" BorderBrush="#90FFFFFF" BorderThickness="1" CornerRadius="2"/>
+            <Border x:Name="glow" Style="{StaticResource MicroscopeBoxGlow}" BorderThickness="1" CornerRadius="2" Visibility="Hidden"/>
+            <Path x:Name="tick" Data="M 0,4 L 3,7 L 9,0" Stroke="White" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="all" Property="Opacity" Value="0.45"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style x:Key="MicroscopeBoxFocus">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" RadiusX="2" RadiusY="2" Stroke="White" StrokeThickness="1" StrokeDashArray="2 2" SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="CheckBox">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                <Setter Property="Template" Value="{StaticResource MicroscopeCheckBox}"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource MicroscopeBoxFocus}"/>
+                <Setter Property="Background" Value="#C80E1622"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter Property="Background" Value="#B0083040"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--Sliders. The parts on each side of the handle cannot be seen, but clicking them moves it a step.-->
+    <ControlTemplate x:Key="MicroscopeSliderSide" TargetType="RepeatButton">
+        <Border Background="Transparent"/>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="MicroscopeSliderHandle" TargetType="Thumb">
+        <Grid>
+            <Border Background="{TemplateBinding Background}" BorderBrush="#C0FFFFFF" BorderThickness="1" CornerRadius="3"/>
+            <Border x:Name="glow" Style="{StaticResource MicroscopeBoxGlow}" BorderThickness="1" CornerRadius="3" Visibility="Hidden"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="MicroscopeSlider" TargetType="Slider">
+        <Grid x:Name="all" Height="18" Background="Transparent">
+            <Border Height="3" Margin="5,0" CornerRadius="1.5" Background="#60FFFFFF" VerticalAlignment="Center"/>
+            <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="Slider.DecreaseLarge" Template="{StaticResource MicroscopeSliderSide}" Focusable="False"/>
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="Slider.IncreaseLarge" Template="{StaticResource MicroscopeSliderSide}" Focusable="False"/>
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                    <Thumb Width="11" Template="{StaticResource MicroscopeSliderHandle}" Background="{TemplateBinding Background}"/>
+                </Track.Thumb>
+            </Track>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="all" Property="Opacity" Value="0.45"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="Slider">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                <Setter Property="Template" Value="{StaticResource MicroscopeSlider}"/>
+                <Setter Property="FocusVisualStyle" Value="{StaticResource MicroscopeBoxFocus}"/>
+                <Setter Property="Background" Value="#FF26344A"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter Property="Background" Value="#FF0E4C60"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

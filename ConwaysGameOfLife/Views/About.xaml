@@ -22,7 +22,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife"
         mc:Ignorable="d"
-        Icon="\images\AppIcon.png"
+        Icon="/AppIcon.ico"
         Background="Black"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
@@ -38,6 +38,8 @@
             </Label>
             <TextBlock Foreground="White" Grid.Row="2" FontSize="14" TextAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap">
                 AptusLite - Conway's Game Of Life Implementation
+                <LineBreak/>
+                By Brendan Price, with Claude
                 <LineBreak/>
                 <LineBreak/>
                 Is an implementation by AptusLite, of the famous cellular automaton 'Conway's Game of Life',

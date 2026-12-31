@@ -1,0 +1,101 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--Dark glass drop-down lists for the microscope looks, to match the buttons. The other looks keep the normal ones.-->
+
+    <!--The colour of the light in the water, when the mouse is over something-->
+    <Style x:Key="MicroscopeGlow" TargetType="Border">
+        <Setter Property="Background" Value="#40F07830"/>
+        <Setter Property="BorderBrush" Value="#F09050"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DataContext.IsSunlit, RelativeSource={RelativeSource AncestorType=ComboBox}}" Value="True">
+                <Setter Property="Background" Value="#4060E0E0"/>
+                <Setter Property="BorderBrush" Value="#90F0F0"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--A line in the list-->
+    <ControlTemplate x:Key="MicroscopeListItem" TargetType="ComboBoxItem">
+        <Grid Background="Transparent">
+            <Border x:Name="chosen" Background="#28FFFFFF" CornerRadius="2" Visibility="Hidden"/>
+            <Border x:Name="glow" Style="{StaticResource MicroscopeGlow}" BorderThickness="1" CornerRadius="2" Visibility="Hidden"/>
+            <ContentPresenter Margin="6,3"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="chosen" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="ComboBoxItem">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding DataContext.IsMicroscope, RelativeSource={RelativeSource AncestorType=ComboBox}}" Value="True">
+                <Setter Property="Template" Value="{StaticResource MicroscopeListItem}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--Covers the whole box, so that a click anywhere on it opens the list-->
+    <ControlTemplate x:Key="MicroscopeListOpener" TargetType="ToggleButton">
+        <Grid>
+            <Border Background="{TemplateBinding Background}" BorderBrush="#60FFFFFF" BorderThickness="1" CornerRadius="3"/>
+            <Border x:Name="glow" Style="{StaticResource MicroscopeGlow}" BorderThickness="1" CornerRadius="3" Visibility="Hidden"/>
+            <Path Data="M 0,0 L 3.5,3.5 L 7,0" Stroke="White" StrokeThickness="1.4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,6,0"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="glow" Property="Visibility" Value="Visible"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="MicroscopeList" TargetType="ComboBox">
+        <Grid x:Name="all">
+            <ToggleButton x:Name="opener" Template="{StaticResource MicroscopeListOpener}" Background="{TemplateBinding Background}" Focusable="False" ClickMode="Press"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" IsHitTestVisible="False"
+                              Margin="{TemplateBinding Padding}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False" Placement="Bottom" PopupAnimation="{DynamicResource {x:Static SystemParameters.ComboBoxPopupAnimationKey}}"
+                   IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border x:Name="list" Background="#0B1420" BorderBrush="#60FFFFFF" BorderThickness="1" Padding="2"
+                        MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                    <ScrollViewer>
+                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                    </ScrollViewer>
+                </Border>
+            </Popup>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter TargetName="list" Property="Background" Value="#0E4655"/>
+            </DataTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="all" Property="Opacity" Value="0.45"/>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <Style TargetType="ComboBox">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                <Setter Property="Template" Value="{StaticResource MicroscopeList}"/>
+                <Setter Property="FocusVisualStyle" Value="{DynamicResource MicroscopeButtonFocus}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Background" Value="#C80E1622"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                <Setter Property="Background" Value="#B0083040"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

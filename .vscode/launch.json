@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Run Conway's Game of Life",
+            "type": "coreclr",
+            "request": "launch",
+            "preLaunchTask": "build",
+            "program": "${workspaceFolder}/ConwaysGameOfLife/bin/Debug/net10.0-windows/AptusLiteConwaysGameOfLife.dll",
+            "cwd": "${workspaceFolder}/ConwaysGameOfLife",
+            "console": "internalConsole"
+        }
+    ]
+}

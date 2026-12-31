@@ -21,11 +21,94 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife.ViewModels"
+        xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
+        xmlns:feeding="clr-namespace:ConwaysGameOfLife.Feeding"
+        xmlns:views="clr-namespace:ConwaysGameOfLife.Views"
+        xmlns:core="clr-namespace:ConwaysGameOfLife.Core"
+        xmlns:notebook="clr-namespace:ConwaysGameOfLife.Notebook"
+        xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
-        Icon="\images\AppIcon.png"
+        Icon="/AppIcon.ico"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
-        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="600">
+        Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="949">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="MicroscopeMenu.xaml"/>
+                <ResourceDictionary Source="MicroscopeButton.xaml"/>
+                <ResourceDictionary Source="MicroscopeList.xaml"/>
+                <ResourceDictionary Source="MicroscopeBoxes.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+            <views:WordsConverter x:Key="Words"/>
+            <Style TargetType="Label">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                        <Setter Property="Foreground" Value="White"/>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <Style x:Key="SidePanel" TargetType="Rectangle"> <!--The water carries on behind the core sample and the notebook.-->
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#268496" Offset="0"/>
+                                    <GradientStop Color="#062442" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsVent}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#080C18" Offset="0"/>
+                                    <GradientStop Color="#100C14" Offset="0.55"/>
+                                    <GradientStop Color="#2C100C" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsDeepVent}" Value="True">
+                        <Setter Property="Fill">
+                            <Setter.Value>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                    <GradientStop Color="#050C14" Offset="0"/>
+                                    <GradientStop Color="#0C0C10" Offset="0.6"/>
+                                    <GradientStop Color="#26100A" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Setter.Value>
+                        </Setter>
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+            <CollectionViewSource x:Key="PatternsByCategory" Source="{x:Static patterns:PatternLibrary.All}">
+                <CollectionViewSource.GroupDescriptions>
+                    <PropertyGroupDescription PropertyName="Category"/>
+                </CollectionViewSource.GroupDescriptions>
+            </CollectionViewSource>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Window.Style>
+        <Style TargetType="Window">
+            <Style.Triggers> <!--Match the title bar to the top of the water.-->
+                <DataTrigger Binding="{Binding IsSunlit}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#268496"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsVent}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#080C18"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsDeepVent}" Value="True">
+                    <Setter Property="views:TitleBar.Colour" Value="#050C14"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Style>
 
     <Window.DataContext>
         <local:ViewModelCells/>
@@ -41,54 +124,137 @@
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="4*"/>
                 <ColumnDefinition Width="4*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="1*"/>
                 <RowDefinition Height="2*"/>
                 <RowDefinition Height="1*"/>
                 <RowDefinition Height="1*"/>
-                <RowDefinition Height="16*"/>
+                <RowDefinition Height="1*"/>
+                <RowDefinition Height="15*"/>
             </Grid.RowDefinitions>
-            <Grid  Grid.Column="0" Grid.Row="4" Margin="5" Grid.ColumnSpan="2">
+            <microscope:UnderwaterBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsSunlit, Converter={StaticResource VisibleIfTrue}}"/>
+            <microscope:VentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsVent, Converter={StaticResource VisibleIfTrue}}"/>
+            <microscope:DeepVentBackground Grid.RowSpan="6" Grid.ColumnSpan="7" Lens="{Binding ElementName=microscope}"
+                              Visibility="{Binding IsDeepVent, Converter={StaticResource VisibleIfTrue}}"/>
+            <!--Fade the scenery into the water behind the core sample, instead of cutting it off.-->
+            <Rectangle Grid.ColumnSpan="7" Grid.RowSpan="6" HorizontalAlignment="Right" Width="45" Style="{StaticResource SidePanel}" IsHitTestVisible="False"
+                       Visibility="{Binding IsCoreOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle.OpacityMask>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="Transparent" Offset="0"/>
+                        <GradientStop Color="Black" Offset="1"/>
+                    </LinearGradientBrush>
+                </Rectangle.OpacityMask>
+            </Rectangle>
+            <Grid Grid.Column="7" Grid.RowSpan="6" Width="113" ClipToBounds="True"
+                  Visibility="{Binding IsCoreOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle Style="{StaticResource SidePanel}"/>
+                <Label Margin="4,20,0,0" VerticalAlignment="Top" ToolTip="The history of the dish. Each generation settles as a layer, squashed flat, with the newest on top.&#x0a;Click a layer to go back to it, or drag up and down to run through them.&#x0a;The mouse wheel goes one generation at a time.">Core Sample:</Label>
+                <core:CoreView Sample="{Binding Core}" LayerChosen="Core_LayerChosen" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="9,45,0,0">
+                    <core:CoreView.Style>
+                        <Style TargetType="core:CoreView">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </core:CoreView.Style>
+                </core:CoreView>
+            </Grid>
+            <Grid Grid.Column="8" Grid.RowSpan="6" Width="236" ClipToBounds="True"
+                  Visibility="{Binding IsNotebookOpen, Converter={StaticResource VisibleIfTrue}}">
+                <Rectangle Style="{StaticResource SidePanel}"/>
+                <notebook:NotebookView Page="{Binding NotebookPage}" PointedSpecies="{Binding PointedSpecies}" Margin="8,26,8,8"/>
+            </Grid>
+            <Grid  Grid.Column="0" Grid.Row="5" Margin="5" Grid.ColumnSpan="2">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
-                <Button Content="START" Grid.Row="0"  Margin="5" Command="{Binding StartCmd}"/>
-                <Button Content="STEP" Grid.Row="1"  Margin="5" Command="{Binding StepCmd}"/>
-                <Button Content="PAUSE" Grid.Row="2" Margin="5" Command="{Binding PauseCmd}"/>
-                <Button Content="STOP" Grid.Row="3" Margin="5" Command="{Binding StopCmd}"/>
-                <Button Content="CLEAR" Grid.Row="4" Margin="5" Command="{Binding ClearCmd}"/>
+                <StackPanel Orientation="Vertical" Grid.Row="0" Margin="5,0">
+                    <Label HorizontalAlignment="Center" Content="{Binding Speed}" ContentStringFormat="Speed: {0} / sec"/>
+                    <Slider x:Name="sldSpeed" Value="{Binding Speed}" TickFrequency="1" IsSnapToTickEnabled="True" Minimum="1" Maximum="30"
+                            ToolTip="Generations per second"/>
+                    <Label HorizontalAlignment="Center">Pattern:</Label>
+                    <ComboBox x:Name="cmbPattern" ItemsSource="{Binding Source={StaticResource PatternsByCategory}}" IsSynchronizedWithCurrentItem="False"
+                              SelectedItem="{Binding SelectedPattern}" IsEnabled="{Binding GridSizeSliderEnabled}" MaxDropDownHeight="450"
+                              ToolTip="{Binding SelectedPattern.Description}">
+                        <ComboBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" Margin="3"/>
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ComboBox.GroupStyle>
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" ToolTip="{Binding Description}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <Button Content="SPARK" Grid.Row="1" Margin="5" Command="{Binding SparkCmd}"
+                        ToolTip="Strike the board with lightning, to spark new life and set it going"/>
+                <Button Content="START" Grid.Row="2"  Margin="5" Command="{Binding StartCmd}"/>
+                <Button Content="STEP" Grid.Row="3"  Margin="5" Command="{Binding StepCmd}"/>
+                <Button Content="PAUSE" Grid.Row="4" Margin="5" Command="{Binding PauseCmd}"/>
+                <Button Content="STOP" Grid.Row="5" Margin="5" Command="{Binding StopCmd}"/>
+                <Button Content="CLEAR" Grid.Row="6" Margin="5" Command="{Binding ClearCmd}"/>
             </Grid>
-            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="7">
+            <StackPanel Orientation="Vertical" Grid.Column="0" Grid.ColumnSpan="9">
                 <Menu >
                     <MenuItem Header="Menu">
+                        <MenuItem Header="Lab Notebook" IsCheckable="True" IsChecked="{Binding IsNotebookOpen}"/>
+                        <MenuItem Header="Core Sample" IsCheckable="True" IsChecked="{Binding IsCoreOpen}"/>
                         <MenuItem Header="About" Command="{Binding AboutCmd}"/>
                         <MenuItem Header="Exit" Command="{Binding ExitCmd}"/>
                     </MenuItem>
                 </Menu>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Techno Colour:</Label>
-                <CheckBox IsChecked="{Binding TechnoColour}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Look:</Label>
+                <ComboBox x:Name="cmbColours" ItemsSource="{Binding ColourModes}" SelectedItem="{Binding SelectedColourMode}" Width="78" Padding="3,3,0,3" VerticalAlignment="Center">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Converter={StaticResource Words}}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right">
-                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Sound:</Label>
+                <Label VerticalAlignment="Center" Padding="5,5,2,5" ToolTip="Hear the board as a music box. Each birth plays a note">Music:</Label>
+                <CheckBox IsChecked="{Binding Music}" VerticalAlignment="Center" ToolTip="Hear the board as a music box. Each birth plays a note"/>
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center" Padding="3,5,5,5">Sound:</Label>
                 <CheckBox IsChecked="{Binding Sound}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right"
+                        ToolTip="Join opposite edges, so patterns leaving one side reappear on the other">
+                <Label HorizontalAlignment="Center" VerticalAlignment="Center">Wrap Edges:</Label>
+                <CheckBox IsChecked="{Binding WrapEdges}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Margin="0,0,0,5" >
                 <Label HorizontalAlignment="Center">Grid Size:</Label>
                 <Slider Value="{Binding CellByCell}" TickFrequency="5" IsSnapToTickEnabled="True" Minimum="5" Maximum="45" IsEnabled="{Binding GridSizeSliderEnabled}" />
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="2" VerticalAlignment="Bottom" Margin="0,0,0,5" >
-                <Label HorizontalAlignment="Center">Max Generation:</Label>
-                <TextBox x:Name="txtMaxGen" TextAlignment="Center" Margin="5, 0" Text="{Binding MaxGenerationNumber}" />
+                <Label HorizontalAlignment="Center">Max Gen:</Label>
+                <TextBox x:Name="txtMaxGen" TextAlignment="Center" Margin="5, 0" Text="{Binding MaxGenerationNumber}" ToolTip="0 means no limit" />
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="3" VerticalAlignment="Bottom" Margin="0,0,0,5">
-                <Label HorizontalAlignment="Center">Generation Num:</Label>
+                <Label HorizontalAlignment="Center">Generation:</Label>
                 <TextBox x:Name="txtGenNum" TextAlignment="Center" Margin="5, 0" Text="{Binding GenerationNumber}" IsEnabled="False"/>
             </StackPanel>
             <StackPanel Orientation="Vertical" Grid.Row="1" Grid.Column="4" VerticalAlignment="Bottom" Margin="0,0,0,5">
@@ -103,34 +269,56 @@
                 <Label HorizontalAlignment="Center">Status:</Label>
                 <TextBox x:Name="txtStatus" TextAlignment="Center" Margin="5, 0" Text="{Binding Status}" IsEnabled="False"/>
             </StackPanel>
-            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="6" Grid.RowSpan="3" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <ItemsControl ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}" >
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <Canvas />
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemContainerStyle>
-                        <Style TargetType="ContentPresenter">
-                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                            <Setter Property="Canvas.Top"  Value="{Binding Y}"/>
-                        </Style>
-                    </ItemsControl.ItemContainerStyle>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Rectangle Width="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
-                                       Height="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
-                                       Stroke="Gray"
-                                       StrokeThickness="0.5"
-                                       Margin="1"
-                                       Fill="{Binding ColourStr}">
-                                <Rectangle.InputBindings>
-                                    <MouseBinding x:Name="Toggle" Gesture="LeftClick" Command="{Binding ToggleCmd}" />
-                                </Rectangle.InputBindings>
-                            </Rectangle>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+            <Border  Grid.Column="2" Grid.Row="2" Grid.ColumnSpan="5" Grid.RowSpan="4" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Grid>
+                    <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
+                                  MouseLeftButtonDown="Board_MouseLeftButtonDown"
+                                  MouseMove="Board_MouseMove"
+                                  MouseLeftButtonUp="Board_MouseLeftButtonUp"
+                                  MouseRightButtonDown="Board_MouseRightButtonDown">
+                        <ItemsControl.Style>
+                            <Style TargetType="ItemsControl">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsMicroscope}" Value="True">
+                                        <Setter Property="Visibility" Value="Hidden"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.Style>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <Canvas />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                <Setter Property="Canvas.Top"  Value="{Binding Y}"/>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Rectangle Width="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
+                                           Height="{Binding Source={x:Static local:ViewModelCells.RatioOfCellToCanvas}}" 
+                                           Stroke="Gray"
+                                           StrokeThickness="0.5"
+                                           Margin="1"
+                                           Fill="{Binding ColourStr}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <microscope:MicroscopeView x:Name="microscope" Height="{Binding Height}" Width="{Binding Width}"
+                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"
+                              MouseLeftButtonDown="Board_MouseLeftButtonDown"
+                              MouseMove="Board_MouseMove"
+                              MouseLeftButtonUp="Board_MouseLeftButtonUp"
+                              MouseRightButtonDown="Board_MouseRightButtonDown"/>
+                    <feeding:FoodView Microscope="{x:Reference microscope}" Height="{Binding Height}" Width="{Binding Width}"/>
+                    <microscope:Lightning x:Name="lightning" Height="{Binding Height}" Width="{Binding Width}"
+                              Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
+                    <notebook:Finder Microscope="{x:Reference microscope}" Species="{Binding PointedSpecies}"
+                              Height="{Binding Height}" Width="{Binding Width}"/>
+                </Grid>
             </Border>
         </Grid>
     </Border>
