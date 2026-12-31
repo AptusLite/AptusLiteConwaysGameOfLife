@@ -22,6 +22,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife.ViewModels"
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
+        xmlns:feeding="clr-namespace:ConwaysGameOfLife.Feeding"
         xmlns:notebook="clr-namespace:ConwaysGameOfLife.Notebook"
         xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
@@ -188,7 +189,8 @@
                     <ItemsControl x:Name="board" ItemsSource="{Binding Cells}" Height="{Binding Height}" Width="{Binding Width}"
                                   MouseLeftButtonDown="Board_MouseLeftButtonDown"
                                   MouseMove="Board_MouseMove"
-                                  MouseLeftButtonUp="Board_MouseLeftButtonUp">
+                                  MouseLeftButtonUp="Board_MouseLeftButtonUp"
+                                  MouseRightButtonDown="Board_MouseRightButtonDown">
                         <ItemsControl.Style>
                             <Style TargetType="ItemsControl">
                                 <Style.Triggers>
@@ -224,7 +226,9 @@
                               Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"
                               MouseLeftButtonDown="Board_MouseLeftButtonDown"
                               MouseMove="Board_MouseMove"
-                              MouseLeftButtonUp="Board_MouseLeftButtonUp"/>
+                              MouseLeftButtonUp="Board_MouseLeftButtonUp"
+                              MouseRightButtonDown="Board_MouseRightButtonDown"/>
+                    <feeding:FoodView Microscope="{x:Reference microscope}" Height="{Binding Height}" Width="{Binding Width}"/>
                     <microscope:Lightning x:Name="lightning" Height="{Binding Height}" Width="{Binding Width}"
                               Visibility="{Binding IsMicroscope, Converter={StaticResource VisibleIfTrue}}"/>
                     <notebook:Finder Microscope="{x:Reference microscope}" Species="{Binding PointedSpecies}"

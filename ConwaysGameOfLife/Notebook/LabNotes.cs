@@ -100,11 +100,12 @@ namespace ConwaysGameOfLife.Notebook
             }
         }
 
-        public void Write(string text)
+        /// <param name="generation">Leave out for the generation last looked at</param>
+        public void Write(string text, int? generation = null)
         {
             lock (mLock)
             {
-                Add(text);
+                Add(text, generation);
             }
         }
 
@@ -139,7 +140,8 @@ namespace ConwaysGameOfLife.Notebook
         /// <summary>
         /// Look at the board. Can be called as often as you like, as it does nothing if the board is the same as last time.
         /// </summary>
-        public void Observe(bool[] alive, int cellByCell, bool wrap, int generation)
+        /// <param name="wasFoodEaten">If so, the dish is not really repeating even if it looks the same as before</param>
+        public void Observe(bool[] alive, int cellByCell, bool wrap, int generation, bool wasFoodEaten = false)
         {
             lock (mLock)
             {
@@ -155,9 +157,9 @@ namespace ConwaysGameOfLife.Notebook
 
                 mIsChanged = true;
                 mGeneration = generation;
-                if (isSameGeneration)
+                if (isSameGeneration || wasFoodEaten)
                 {
-                    mHistory.Clear(); //Changed by the user, so what came before no longer matters.
+                    mHistory.Clear(); //Changed by the user or by food, so what came before no longer matters.
                     mIsRepeating = false;
                 }
                 Follow(Recogniser.Look(alive, cellByCell, wrap), cellByCell, wrap, isSameGeneration);
@@ -191,10 +193,10 @@ namespace ConwaysGameOfLife.Notebook
             Add(firstObservation);
         }
 
-        private void Add(string text)
+        private void Add(string text, int? generation = null)
         {
             mIsChanged = true;
-            mObservations.Add(new Observation(mGeneration, text));
+            mObservations.Add(new Observation(generation ?? mGeneration, text));
             if (mObservations.Count > MostObservations)
             {
                 mObservations.RemoveAt(0);

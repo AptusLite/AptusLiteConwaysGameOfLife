@@ -40,6 +40,14 @@ Spark:
  - The lightning and thunder come with the microscope looks. The other looks just gain the new cells.
    The idea comes from the Miller-Urey experiment of 1953, which used sparks to make some of the building blocks of life.
 
+Feeding:
+ - Right-click in the dish to drop some food, shown as golden grains.
+ - Where there is food, a dead cell needs only two live neighbours to come to life, not three. Each new cell eats a little,
+   and once the food has gone the normal rules return. A dish that is never fed always follows Conway's rules.
+ - Food does nothing until something living reaches it, so it can be left in the path of a Glider.
+ - If the game has stopped because everything went still, feeding sets it going again.
+ - The size of a drop and how much food is in it can be changed at the top of ConwaysGameOfLife/Feeding/Food.cs.
+
 Wrap Edges:
  - Tick it to join opposite edges of the grid, so a glider leaving one side reappears on the other.
 

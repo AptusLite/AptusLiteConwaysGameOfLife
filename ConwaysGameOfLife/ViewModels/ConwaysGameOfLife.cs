@@ -27,6 +27,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
+using ConwaysGameOfLife.Feeding;
 using ConwaysGameOfLife.Notebook;
 using ConwaysGameOfLife.Patterns;
 using ConwaysGameOfLife.Sound;
@@ -395,7 +396,7 @@ namespace ConwaysGameOfLife.ViewModels
 
         private void ObserveBoard()
         {
-            mNotes.Observe(Cells.Select(c => c.Alive).ToArray(), CellByCell, WrapEdges, GenerationNumber);
+            mNotes.Observe(Cells.Select(c => c.Alive).ToArray(), CellByCell, WrapEdges, GenerationNumber, mWasFoodEaten);
         }
 
         private void CreateCells()
@@ -411,6 +412,7 @@ namespace ConwaysGameOfLife.ViewModels
             }
 
             CalculateNeighbours();
+            Food.Clear(CellByCell);
             mNotes.StartDish(null);
         }
 
@@ -508,7 +510,30 @@ namespace ConwaysGameOfLife.ViewModels
                 Cells[i].Reset(liveCells.Contains(i));
             }
             GenerationNumber = PopulationCount = 0;
+            Food.Clear(CellByCell);
             mNotes.StartDish(pattern.Name);
+        }
+
+        public Food Food { get; } = new Food();
+        private bool mWasFoodEaten = false; //In the latest generation.
+
+        /// <summary>
+        /// Drop some food into the dish. If everything has gone still, set the game going again to see what happens.
+        /// </summary>
+        /// <param name="point">Position on the board</param>
+        public void Feed(Point point)
+        {
+            if (GetCellAt(point) == null)
+            {
+                return; //Missed the board.
+            }
+
+            Food.Drop((Point)((Vector)point / RatioOfCellToCanvas), WrapEdges);
+            mNotes.Write("Fed the dish");
+            if (State == STATE.PAUSE && Status == STATUS.STABLE)
+            {
+                State = STATE.START;
+            }
         }
 
         private static readonly TimeSpan SparkRecharge = TimeSpan.FromSeconds(0.5); //Also keeps flashes to a safe two per second.
@@ -1085,15 +1110,26 @@ namespace ConwaysGameOfLife.ViewModels
                     isStable = false;
             }
 
-            foreach(Cell cell in Cells.ToList().Where(c => !c.Alive && HowManyNeighboursAreAlive(c) == 3))
+            mWasFoodEaten = false;
+            for (int i = 0; i < Cells.Count; i++)
             {
-                    cell.TempStateDuringNextStepCalculation = true;
+                int neighbours = Cells[i].Alive ? 0 : HowManyNeighboursAreAlive(Cells[i]);
+                bool isFed = (neighbours == 2 || neighbours == 3) && Food.Eat(i);
+                if (neighbours == 3 || isFed) //With food, two neighbours are enough.
+                {
+                    Cells[i].TempStateDuringNextStepCalculation = true;
                     isStable = false;
+                    mWasFoodEaten |= isFed;
+                }
             }
 
             Cells.ToList().ForEach(c => c.NextGeneration());
             PlayLifeSounds();
             UpdateStateAndStatus(isStable, ++GenerationNumber);
+            if (mWasFoodEaten && Food.Total == 0)
+            {
+                mNotes.Write("Food all eaten", GenerationNumber);
+            }
         }
 
         /// <summary>

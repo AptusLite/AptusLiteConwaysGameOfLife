@@ -62,6 +62,14 @@ namespace ConwaysGameOfLife
             }
         }
 
+        private void Board_MouseRightButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (sender != microscope || microscope.IsInLens(e.GetPosition(microscope)))
+            {
+                ((ViewModelCells)DataContext).Feed(GetBoardPosition(sender, e));
+            }
+        }
+
         private Point GetBoardPosition(object sender, MouseEventArgs e)
         {
             return sender == microscope
