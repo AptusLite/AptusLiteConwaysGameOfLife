@@ -22,7 +22,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:ConwaysGameOfLife"
         mc:Ignorable="d"
-        Icon="\images\AppIcon.png"
+        Icon="/AppIcon.ico"
         Background="Black"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"

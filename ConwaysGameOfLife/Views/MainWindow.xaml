@@ -24,7 +24,7 @@
         xmlns:patterns="clr-namespace:ConwaysGameOfLife.Patterns"
         xmlns:microscope="clr-namespace:ConwaysGameOfLife.Microscope"
         mc:Ignorable="d"
-        Icon="\images\AppIcon.png"
+        Icon="/AppIcon.ico"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
         Title="AptusLite - Conway's Game Of Life Implementation" Height="585" Width="600">

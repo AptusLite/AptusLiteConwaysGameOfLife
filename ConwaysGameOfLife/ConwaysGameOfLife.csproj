@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="AppIcon.ico" />
     <Resource Include="Images\AppIcon.png" />
     <Resource Include="Images\CompanyLogo.png" />
     <Resource Include="Resources\Theme.wav" />
