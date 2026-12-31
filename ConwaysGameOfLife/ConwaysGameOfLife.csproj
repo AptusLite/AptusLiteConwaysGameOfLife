@@ -17,14 +17,12 @@
   <ItemGroup>
     <None Remove="Images\AppIcon.png" />
     <None Remove="Images\CompanyLogo.png" />
-    <None Remove="Resources\Theme.wav" />
   </ItemGroup>
 
   <ItemGroup>
     <Resource Include="AppIcon.ico" />
     <Resource Include="Images\AppIcon.png" />
     <Resource Include="Images\CompanyLogo.png" />
-    <Resource Include="Resources\Theme.wav" />
   </ItemGroup>
 
   <ItemGroup>
