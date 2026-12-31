@@ -32,7 +32,7 @@ Build and run in VS Code (Windows only):
 Starting patterns:
  - Choose one from the Pattern list, then press START. Choosing a pattern replaces whatever is on the board.
  - CLEAR empties the board and the selection, so the same pattern can be chosen again.
- - Max Generation set to 0 means the game runs with no limit.
+ - Max Gen set to 0 means the game runs with no limit.
  - To add a pattern, draw it in ConwaysGameOfLife/Patterns/PatternLibrary.cs.
 
 Spark:
