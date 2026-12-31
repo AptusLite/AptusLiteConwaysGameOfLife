@@ -114,28 +114,17 @@ namespace ConwaysGameOfLife.Sound
             }
         }
 
-        /// <summary>
-        /// A bubble is a short note that slides upwards as it fades. Larger bubbles are lower and last longer.
-        /// </summary>
         private static void AddBubble(Random random, double[] left, double[] right, int start, double frequency, double volume)
         {
-            double duration = 0.05 + 22 / frequency;
-            double slide = 0.5 + 0.9 * random.NextDouble();
+            double[] bubble = Bubble.Create(frequency, 0.5 + 0.9 * random.NextDouble());
             double position = 0.15 + 0.7 * random.NextDouble(); //0 is left, 1 is right.
             double leftVolume = volume * Math.Sqrt(1 - position);
             double rightVolume = volume * Math.Sqrt(position);
-
-            int count = (int)(duration * SampleRate);
-            double phase = 0;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < bubble.Length; i++)
             {
-                double progress = (double)i / count;
-                phase += 2 * Math.PI * frequency * (1 + slide * progress * progress) / SampleRate;
-                double fadeIn = Math.Min(1, i / (0.006 * SampleRate));
-                double value = Math.Sin(phase) * fadeIn * Math.Exp(-4 * progress) * (1 - progress);
                 int sample = (start + i) % Length;
-                left[sample] += value * leftVolume;
-                right[sample] += value * rightVolume;
+                left[sample] += bubble[i] * leftVolume;
+                right[sample] += bubble[i] * rightVolume;
             }
         }
 

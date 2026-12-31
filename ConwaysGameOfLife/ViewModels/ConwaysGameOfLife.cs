@@ -965,7 +965,24 @@ namespace ConwaysGameOfLife.ViewModels
             }
 
             Cells.ToList().ForEach(c => c.NextGeneration());
+            PlayLifeSounds();
             UpdateStateAndStatus(isStable, ++GenerationNumber);
+        }
+
+        /// <summary>
+        /// Let the cells that have just been born, or just died, be heard from where they are on the board.
+        /// </summary>
+        private void PlayLifeSounds()
+        {
+            if (Sound && IsMicroscope)
+            {
+                double boardWidth = CellByCell * RatioOfCellToCanvas;
+                List<Cell> changed = Cells.Where(c => c.GenerationsSinceChange == 0).ToList();
+                LifeSounds.Play(
+                    changed.Where(c => c.Alive).Select(c => c.X / boardWidth).ToList(),
+                    changed.Where(c => !c.Alive).Select(c => c.X / boardWidth).ToList(),
+                    Speed);
+            }
         }
 
         /// <summary>

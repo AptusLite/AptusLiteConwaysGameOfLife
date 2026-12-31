@@ -32,7 +32,12 @@ namespace ConwaysGameOfLife.Sound
         /// </summary>
         public static void PlayThunder()
         {
-            Task.Run(() => SoundEffect.Play(Thunder.CreateSamples()));
+            Task.Run(() =>
+            {
+                var (left, right) = Thunder.CreateSamples();
+                SoundEffect.Play(left, 1, 0);
+                SoundEffect.Play(right, 1, 1);
+            });
         }
 
         public static void StopEffects()

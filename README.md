@@ -53,6 +53,7 @@ Drawing:
 Sound:
  - Tick it for music, or for a bubbling primordial soup with the microscope looks.
    The soup is created by ConwaysGameOfLife/Sound/PrimordialSoup.cs, not recorded.
+ - With the microscope looks you can also hear the game: births make small bubbles, and deaths make low plops.
 
 Look:
  - The game opens with Darkfield. Choose another from the Look list.

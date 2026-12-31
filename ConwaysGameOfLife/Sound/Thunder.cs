@@ -25,8 +25,7 @@ namespace ConwaysGameOfLife.Sound
         private const double Seconds = 4.5;
         private const double Loudest = 0.6; //1 is the loudest possible.
 
-        /// <returns>Samples for the left and right speakers in turn</returns>
-        public static short[] CreateSamples()
+        public static (double[] Left, double[] Right) CreateSamples()
         {
             Random random = new Random();
             int length = (int)(Seconds * SoundEffect.SampleRate);
@@ -35,7 +34,8 @@ namespace ConwaysGameOfLife.Sound
             AddCrackle(random, left, right);
             AddRumble(random, left);
             AddRumble(random, right);
-            return Mix(left, right);
+            SetVolume(left, right);
+            return (left, right);
         }
 
         private static void AddCrackle(Random random, double[] left, double[] right)
@@ -77,7 +77,7 @@ namespace ConwaysGameOfLife.Sound
             }
         }
 
-        private static short[] Mix(double[] left, double[] right)
+        private static void SetVolume(double[] left, double[] right)
         {
             double peak = 0;
             for (int i = 0; i < left.Length; i++)
@@ -85,14 +85,11 @@ namespace ConwaysGameOfLife.Sound
                 peak = Math.Max(peak, Math.Max(Math.Abs(left[i]), Math.Abs(right[i])));
             }
 
-            double scale = Loudest * short.MaxValue / peak;
-            short[] samples = new short[left.Length * SoundEffect.Channels];
             for (int i = 0; i < left.Length; i++)
             {
-                samples[i * 2] = (short)(left[i] * scale);
-                samples[i * 2 + 1] = (short)(right[i] * scale);
+                left[i] *= Loudest / peak;
+                right[i] *= Loudest / peak;
             }
-            return samples;
         }
     }
 }
